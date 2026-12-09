@@ -22,3 +22,8 @@ export const coreStack = (() => {
     .map(([technology]) => technology)
     .slice(0, 12);
 })();
+
+/** Skills from any AI-focused category (e.g. "AI & LLM Engineering"). */
+export const aiSkills = profile.skills
+  .filter((group) => /\b(ai|llm|machine learning|ml)\b/i.test(group.category))
+  .flatMap((group) => group.items);

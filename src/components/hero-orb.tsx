@@ -1,5 +1,5 @@
 import { profile } from "@/lib/profile";
-import { coreStack } from "@/lib/profile-derived";
+import { aiSkills, coreStack } from "@/lib/profile-derived";
 
 /** Decorative hero visual: rotating conic ring, initials and orbiting stack chips. */
 export function HeroOrb() {
@@ -9,7 +9,8 @@ export function HeroOrb() {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-  const chips = coreStack.slice(0, 6);
+  const shortAi = aiSkills.filter((skill) => skill.length <= 14).slice(0, 2);
+  const chips = [...coreStack.slice(0, 6 - shortAi.length), ...shortAi];
 
   return (
     <div aria-hidden="true" className="hero-aside">

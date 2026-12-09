@@ -51,7 +51,12 @@ export default function AboutPage() {
               <h3>{group.category}</h3>
               <ul aria-label={`${group.category} skills`} className="chip-list">
                 {group.items.map((skill) => (
-                  <li className="badge" key={skill}>
+                  <li
+                    className={
+                      /(AI|LLM)/.test(group.category) ? "badge badge-ai" : "badge"
+                    }
+                    key={skill}
+                  >
                     {skill}
                   </li>
                 ))}
