@@ -12,8 +12,18 @@ export const profileSchema = z.object({
   name: z.string().min(1),
   headline: z.string().min(1),
   positioningLine: z.string().min(1),
+  rotatingRoles: z.array(z.string().min(1)),
   summary: z.string().min(1),
   location: z.string(),
+  highlights: z.array(
+    z.object({
+      value: z.number().nonnegative(),
+      prefix: z.string().optional(),
+      suffix: z.string().optional(),
+      label: z.string().min(1),
+      source: z.string().optional(),
+    }),
+  ),
   experience: z.array(
     z.object({
       company: z.string().min(1),
@@ -22,6 +32,8 @@ export const profileSchema = z.object({
       startDate: z.string().min(1),
       endDate: z.string().min(1),
       location: z.string(),
+      domain: z.string().optional(),
+      stack: z.array(z.string()),
       highlights: z.array(z.string()),
     }),
   ),
@@ -69,6 +81,9 @@ export const profileSchema = z.object({
   featuredRepos: z.array(z.string()),
   hiddenRepos: z.array(z.string()),
   chatbot: z.object({
+    name: z.string().min(1),
+    greeting: z.string().min(1),
+    starterQuestions: z.array(z.string().min(1).max(500)),
     facts: z.array(z.string()),
     faq: z.array(
       z.object({
