@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_PUBLIC_FORMSPREE_ENDPOINT: https://formspree.io/f/xeozeobd
+          NEXT_PUBLIC_ANALYTICS_ENABLED: "false"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  lighthouse:
+    if: github.event_name == 'pull_request'
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_PUBLIC_FORMSPREE_ENDPOINT: https://formspree.io/f/xeozeobd
+          NEXT_PUBLIC_ANALYTICS_ENABLED: "false"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: treosh/lighthouse-ci-action@v12
+        id: lighthouse
+        continue-on-error: true
+        with:
+          configPath: ./.lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+      - run: npm run lighthouse:write
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-scores
+          path: public/lighthouse.json
+      - name: Enforce Lighthouse budgets
+        if: steps.lighthouse.outcome == 'failure'
+        run: exit 1
