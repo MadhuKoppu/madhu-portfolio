@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, MapPin, Sparkles } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Bot,
+  Boxes,
+  GitCommitHorizontal,
+  MapPin,
+  Sparkles,
+} from "lucide-react";
+import { EducationCards } from "@/components/education-cards";
+import { ExperienceTimeline } from "@/components/experience-timeline";
+import { HeroOrb } from "@/components/hero-orb";
+import { HighlightsStrip } from "@/components/highlights-strip";
 import { ProjectCard } from "@/components/project-card";
 import { RoleRotator } from "@/components/role-rotator";
 import { TechMarquee } from "@/components/tech-marquee";
+import { domains } from "@/lib/profile-derived";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -53,29 +66,46 @@ export default async function HomePage() {
       ? getRepositoryFile(latestRepository, "README.md")
       : Promise.resolve(null),
   ]);
-  const primaryLanguages = new Set(
-    repositories.map((repository) => repository.language).filter(Boolean),
+  const languageCounts = new Map<string, number>();
+  for (const repository of repositories) {
+    if (repository.language) {
+      languageCounts.set(
+        repository.language,
+        (languageCounts.get(repository.language) ?? 0) + 1,
+      );
+    }
+  }
+  const topLanguages = [...languageCounts.entries()]
+    .sort((left, right) => right[1] - left[1])
+    .slice(0, 4);
+  const totalStars = repositories.reduce(
+    (total, repository) => total + repository.stargazers_count,
+    0,
   );
   const latestDate = latestRepository?.pushed_at ?? latestRepository?.created_at;
   const learningSummary = latestReadme ? summarizeLearning(latestReadme) : null;
 
   return (
-    <div className="page-shell">
-      <section aria-labelledby="home-title" className="hero">
+    <div className="page-shell home">
+      <section aria-labelledby="home-title" className="hero rm-hide">
         <div className="hero-copy">
-          <p className="eyebrow">Software engineering · applied AI</p>
+          <p className="eyebrow hero-enter">Software engineering · applied AI</p>
           <h1 id="home-title">
-            Hi, I’m <span className="accent-text">Madhu</span>.
+            Hi, I’m <span className="gradient-text hero-name">{profile.name}</span>.
           </h1>
-          <RoleRotator />
-          <p className="hero-positioning">{profile.positioningLine}</p>
+          <div className="hero-enter hero-enter-1">
+            <RoleRotator roles={profile.rotatingRoles} />
+          </div>
+          <p className="hero-positioning hero-enter hero-enter-2">
+            {profile.positioningLine}
+          </p>
           {isFilled(profile.recruiter.availability) && (
-            <p className="open-badge">
+            <p className="open-badge hero-enter hero-enter-2">
               <span aria-hidden="true" className="open-dot" />
               Open to roles · {profile.recruiter.availability}
             </p>
           )}
-          <div className="hero-actions">
+          <div className="hero-actions hero-enter hero-enter-3">
             <Button asChild size="lg">
               <Link href="/chat">
                 <Sparkles aria-hidden="true" size={17} />
@@ -88,22 +118,25 @@ export default async function HomePage() {
               </Link>
             </Button>
           </div>
-          <p className="muted" style={{ marginTop: "1.5rem", fontSize: "0.86rem" }}>
-            <MapPin aria-hidden="true" size={15} /> {profile.location}
-          </p>
+          {isFilled(profile.location) && (
+            <p className="hero-location hero-enter hero-enter-3">
+              <MapPin aria-hidden="true" size={15} /> {profile.location}
+            </p>
+          )}
         </div>
-        <div aria-hidden="true" className="hero-aside">
-          <div className="status-ring" />
-          <div className="orbit-card">
-            <span className="orbit-initials">MK</span>
-            <p className="orbit-caption">Full-stack systems · thoughtful AI</p>
-          </div>
-        </div>
+        <HeroOrb />
       </section>
 
-      <section aria-label="Live GitHub overview" className="bento-grid">
-        <Card className="bento-card bento-card-wide">
-          <p className="eyebrow">Live from GitHub</p>
+      <HighlightsStrip />
+
+      <section
+        aria-label="About and live GitHub overview"
+        className="section bento-grid rm-hide"
+      >
+        <Card className="bento-card bento-card-wide reveal">
+          <p className="eyebrow">
+            <GitCommitHorizontal aria-hidden="true" size={15} /> Live from GitHub
+          </p>
           <h2>Building in public.</h2>
           <div className="stat-grid">
             <div>
@@ -111,8 +144,8 @@ export default async function HomePage() {
               <span className="stat-label">Public repositories</span>
             </div>
             <div>
-              <span className="stat-value">{primaryLanguages.size}</span>
-              <span className="stat-label">Primary languages</span>
+              <span className="stat-value">{totalStars}</span>
+              <span className="stat-label">Stars earned</span>
             </div>
             <div>
               <span className="stat-value">
@@ -125,45 +158,60 @@ export default async function HomePage() {
               </span>
             </div>
           </div>
+          {topLanguages.length > 0 && (
+            <ul
+              aria-label="Top languages across public repositories"
+              className="chip-list language-chips"
+            >
+              {topLanguages.map(([language, count]) => (
+                <li className="badge" key={language}>
+                  {language} <span className="faint">× {count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
-        <Card className="bento-card">
+        <Card className="bento-card reveal">
           <p className="eyebrow">At a glance</p>
           <h3>{profile.headline}</h3>
           <p className="muted">
-            Work across financial services, retail, and banking—with a growing focus on
-            applied AI.
+            {profile.recruiter.yearsExperience} years across{" "}
+            {domains.join(", ").toLowerCase()}, with a growing focus on applied AI.
           </p>
           <Link className="text-link" href="/about">
             About and experience <ArrowUpRight aria-hidden="true" size={16} />
           </Link>
         </Card>
-        <Card className="bento-card bento-card-tall">
-          <p className="eyebrow">How I work</p>
-          <h3>From platform foundations to the interface.</h3>
-          <p className="muted">
-            Java and Spring services, React applications, cloud delivery, event-driven
-            workflows, and accessible interfaces.
+        {profile.skills.slice(0, 3).map((group) => (
+          <Card className="bento-card reveal" key={group.category}>
+            <p className="eyebrow">
+              <Boxes aria-hidden="true" size={15} /> {group.category}
+            </p>
+            <ul aria-label={`${group.category} skills`} className="chip-list">
+              {group.items.slice(0, 8).map((skill) => (
+                <li className="badge" key={skill}>
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ))}
+        <Card className="bento-card bento-card-wide bento-card-ai reveal">
+          <p className="eyebrow">
+            <Bot aria-hidden="true" size={15} /> Current direction
           </p>
-          <div className="chip-list">
-            {profile.skills.slice(0, 3).map((group) => (
-              <Badge key={group.category}>{group.category}</Badge>
-            ))}
-          </div>
-        </Card>
-        <Card className="bento-card bento-card-wide">
-          <p className="eyebrow">Current direction</p>
           <h3>Building toward AI engineering.</h3>
           <p className="muted">
             Doctoral study in Applied Artificial Intelligence alongside a foundation in
             full-stack product engineering.
           </p>
-          <Link className="text-link" href="/recruiter">
-            Recruiter snapshot <ArrowUpRight aria-hidden="true" size={16} />
+          <Link className="text-link" href="/chat">
+            Ask MedhAI how <ArrowUpRight aria-hidden="true" size={16} />
           </Link>
         </Card>
       </section>
 
-      <section aria-labelledby="now-heading" className="section">
+      <section aria-labelledby="now-heading" className="section rm-hide">
         <div className="section-heading">
           <div>
             <p className="eyebrow">Now / this week I’m learning</p>
@@ -173,16 +221,16 @@ export default async function HomePage() {
           </div>
         </div>
         {isFilled(profile.now) ? (
-          <Card className="status-strip">
-            <span aria-hidden="true" className="status-icon">
+          <Card className="status-strip reveal">
+            <span aria-hidden="true" className="status-icon status-icon-live">
               <Sparkles size={20} />
             </span>
             <p>{profile.now}</p>
             <Badge>Profile update</Badge>
           </Card>
         ) : latestRepository ? (
-          <Card className="status-strip">
-            <span aria-hidden="true" className="status-icon">
+          <Card className="status-strip reveal">
+            <span aria-hidden="true" className="status-icon status-icon-live">
               <Sparkles size={20} />
             </span>
             <div>
@@ -190,6 +238,15 @@ export default async function HomePage() {
                 <strong>{latestRepository.name}</strong>
                 {latestRepository.description && ` — ${latestRepository.description}`}
               </p>
+              {latestRepository.topics.length > 0 && (
+                <ul aria-label="Topics" className="chip-list now-topics">
+                  {latestRepository.topics.slice(0, 5).map((topic) => (
+                    <li className="badge" key={topic}>
+                      {topic}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {learningSummary && <p>{learningSummary}</p>}
               <p className="faint">
                 Updated{" "}
@@ -236,31 +293,61 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section aria-label="Technology stack" className="section">
+      <section aria-labelledby="experience-heading" className="section">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Career path</p>
+            <h2 id="experience-heading">Where I’ve shipped.</h2>
+          </div>
+          <Link className="text-link" href="/about">
+            Full background <ArrowUpRight aria-hidden="true" size={16} />
+          </Link>
+        </div>
+        <ExperienceTimeline items={profile.experience} />
+      </section>
+
+      <section aria-labelledby="education-heading" className="section">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Education</p>
+            <h2 id="education-heading">Always learning.</h2>
+          </div>
+        </div>
+        <EducationCards />
+      </section>
+
+      <section aria-labelledby="stack-heading" className="section rm-hide">
         <div className="section-heading">
           <div>
             <p className="eyebrow">Tools and technologies</p>
-            <h2>Stack in motion.</h2>
+            <h2 id="stack-heading">Stack in motion.</h2>
           </div>
         </div>
         <TechMarquee />
       </section>
 
-      <section aria-labelledby="connect-heading" className="section">
-        <Card className="status-strip">
-          <span aria-hidden="true" className="status-icon">
-            <Sparkles size={20} />
-          </span>
-          <div>
-            <p className="eyebrow">A question about my work?</p>
-            <h2 id="connect-heading">Ask MedhAI.</h2>
+      <section aria-labelledby="connect-heading" className="section rm-hide">
+        <div className="cta-panel glass-card reveal">
+          <div className="cta-glow" aria-hidden="true" />
+          <p className="eyebrow">A question about my work?</p>
+          <h2 id="connect-heading">
+            Ask <span className="gradient-text">MedhAI</span>, my portfolio assistant.
+          </h2>
+          <p className="muted">
+            Grounded answers from my experience, skills and public repositories, with
+            sources for every reply.
+          </p>
+          <div className="hero-actions">
+            <Button asChild size="lg">
+              <Link href="/chat">
+                <Sparkles aria-hidden="true" size={17} /> Start a conversation
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/contact">Get in touch</Link>
+            </Button>
           </div>
-          <Button asChild variant="secondary">
-            <Link href="/chat">
-              Start a conversation <ArrowUpRight aria-hidden="true" size={16} />
-            </Link>
-          </Button>
-        </Card>
+        </div>
       </section>
     </div>
   );

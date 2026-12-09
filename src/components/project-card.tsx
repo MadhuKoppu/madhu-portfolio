@@ -15,7 +15,7 @@ const languageColors: Record<string, string> = {
   Go: "#00add8",
 };
 
-function createSparkline(values: number[]) {
+function createSparkline(values: number[], id: string) {
   if (!values.length) return null;
   const max = Math.max(...values, 1);
   const points = values
@@ -25,6 +25,7 @@ function createSparkline(values: number[]) {
       return `${x},${y}`;
     })
     .join(" ");
+  const gradientId = `spark-${id.replace(/[^\w-]/g, "")}`;
   return (
     <svg
       aria-label="Weekly commit activity over the past year"
@@ -32,7 +33,18 @@ function createSparkline(values: number[]) {
       role="img"
       viewBox="0 0 100 44"
     >
-      <polyline points={points} />
+      <defs>
+        <linearGradient id={`${gradientId}-stroke`} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stopColor="var(--accent)" />
+          <stop offset="100%" stopColor="var(--accent-2)" />
+        </linearGradient>
+        <linearGradient id={`${gradientId}-fill`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon fill={`url(#${gradientId}-fill)`} points={`0,44 ${points} 100,44`} />
+      <polyline points={points} stroke={`url(#${gradientId}-stroke)`} />
     </svg>
   );
 }
@@ -56,7 +68,7 @@ export function ProjectCard({
 
   const projectHref = `/projects/${encodeURIComponent(repository.name)}`;
   return (
-    <Card className="project-card">
+    <Card className="project-card reveal">
       <div className="project-card-body">
         <div className="section-heading">
           <h3>
@@ -101,7 +113,7 @@ export function ProjectCard({
             ))}
           </div>
         )}
-        {activity && createSparkline(activity)}
+        {activity && createSparkline(activity, repository.name)}
       </div>
       <div className="project-meta">
         {repository.language && <span>{repository.language}</span>}
