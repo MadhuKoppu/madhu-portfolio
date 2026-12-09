@@ -61,3 +61,27 @@ test("contact form validates required fields before making a request", async ({
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByText("Message must be at least 10 characters.")).toBeVisible();
 });
+
+test("recruiter mode, light theme and the experience timeline stay accessible", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "light"));
+  await page.goto("/about");
+  const toggle = page.getByRole("button", { name: /details for macy/i });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText(/migrated react 15 components/i)).toBeVisible();
+
+  await page.getByRole("switch", { name: "Recruiter mode" }).click();
+  await expect(
+    page.getByRole("complementary", { name: "Recruiter summary" }),
+  ).toBeVisible();
+
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(accessibility.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Exit recruiter mode" }).click();
+  await expect(
+    page.getByRole("complementary", { name: "Recruiter summary" }),
+  ).toBeHidden();
+});
