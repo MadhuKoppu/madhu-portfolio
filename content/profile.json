@@ -1,0 +1,223 @@
+{
+  "name": "Madhu Koppu",
+  "headline": "Java Full Stack Developer",
+  "positioningLine": "I build secure, scalable web products across full-stack engineering and applied AI.",
+  "summary": "Java Full Stack Developer with 5 years of experience designing, building, and deploying enterprise web applications across retail, banking, and financial services. Experienced in Java, Spring Boot, React, Next.js, cloud infrastructure, and event-driven systems, with current doctoral study focused on Applied Artificial Intelligence.",
+  "location": "Nashville, TN",
+  "experience": [
+    {
+      "company": "Infosys",
+      "client": "Capital Group",
+      "role": "Full Stack Developer – Specialist Programmer",
+      "startDate": "Jun 2025",
+      "endDate": "Aug 2026",
+      "location": "Irvine, CA",
+      "highlights": [
+        "Modernized financial web applications with React 18, Next.js, TypeScript, and Turborepo in a monorepo.",
+        "Developed Java Spring Boot REST APIs with Spring Data JPA and Hibernate.",
+        "Reduced code duplication by 30% through reusable UI components.",
+        "Integrated Okta OAuth 2.0 with PKCE and role-based access control.",
+        "Built responsive WCAG 2.1 AA interfaces and configured GitHub Actions deployments to AWS.",
+        "Used ESLint, Prettier, JUnit, Mockito, Jest, and React Testing Library; reduced post-deployment bugs by 60%."
+      ]
+    },
+    {
+      "company": "Tekebin LLC",
+      "client": "Macy's",
+      "role": "Java Full Stack Developer",
+      "startDate": "May 2024",
+      "endDate": "May 2025",
+      "location": "Irving, TX",
+      "highlights": [
+        "Built Java 17 and Spring Boot microservices with React 18 and TypeScript for retail order, inventory, and promotions workflows.",
+        "Designed REST APIs backed by PostgreSQL and AWS RDS, applying indexing and query tuning.",
+        "Implemented event-driven processing with Apache Kafka, AWS SQS, and SNS.",
+        "Migrated React 15 components to React 18 with Hooks and Redux, improving front-end performance by 80%.",
+        "Containerized services with Docker and deployed to AWS EKS using Kubernetes and Helm."
+      ]
+    },
+    {
+      "company": "Tryittech LLC",
+      "client": "U.S. Bank",
+      "role": "Java Full Stack Developer",
+      "startDate": "Aug 2023",
+      "endDate": "Apr 2024",
+      "location": "Irving, TX",
+      "highlights": [
+        "Built Java Spring Boot microservices and secure REST APIs for online banking features.",
+        "Created Angular and TypeScript interfaces using RxJS and NgRx.",
+        "Integrated Oracle and PostgreSQL through Spring Data JPA and Hibernate.",
+        "Processed real-time banking events with Apache Kafka.",
+        "Designed interfaces meeting ADA, ARIA, and WCAG 2.0 standards."
+      ]
+    },
+    {
+      "company": "Cognizant Technology Solutions",
+      "client": "Albertsons Companies",
+      "role": "Programmer Specialist",
+      "startDate": "Dec 2020",
+      "endDate": "Jun 2022",
+      "location": "Chennai, India",
+      "highlights": [
+        "Converted legacy Silverlight features into React single-page applications.",
+        "Developed Java and Spring services and integrated SOAP and REST APIs.",
+        "Built WCAG 2.0-compliant interfaces with React, Redux, and Bootstrap.",
+        "Created Node.js middleware that improved API response consistency by 60%."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "category": "Languages",
+      "items": ["Java 8/11/17", "JavaScript", "TypeScript", "SQL", "PL/SQL", "C++", "C"]
+    },
+    {
+      "category": "Backend",
+      "items": [
+        "Spring Boot",
+        "Spring MVC",
+        "Spring Security",
+        "Spring Data JPA",
+        "Hibernate",
+        "Microservices",
+        "REST",
+        "SOAP",
+        "Node.js",
+        "Express.js",
+        "GraphQL"
+      ]
+    },
+    {
+      "category": "Frontend",
+      "items": [
+        "React 18",
+        "Next.js",
+        "Angular",
+        "Redux",
+        "Redux-Saga",
+        "NgRx",
+        "RxJS",
+        "Tailwind CSS",
+        "Bootstrap",
+        "Material UI",
+        "SASS/SCSS"
+      ]
+    },
+    {
+      "category": "Cloud & DevOps",
+      "items": [
+        "AWS",
+        "Docker",
+        "Kubernetes",
+        "Helm",
+        "Terraform",
+        "Jenkins",
+        "GitHub Actions",
+        "CI/CD"
+      ]
+    },
+    {
+      "category": "Data & Messaging",
+      "items": [
+        "PostgreSQL",
+        "Oracle",
+        "MySQL",
+        "SQL Server",
+        "MongoDB",
+        "DynamoDB",
+        "Redis",
+        "Apache Kafka",
+        "AWS SQS",
+        "AWS SNS"
+      ]
+    },
+    {
+      "category": "Testing & Quality",
+      "items": [
+        "JUnit 5",
+        "Mockito",
+        "Jest",
+        "React Testing Library",
+        "Postman",
+        "Swagger/OpenAPI",
+        "SonarQube",
+        "ESLint",
+        "Prettier"
+      ]
+    },
+    {
+      "category": "Security & Architecture",
+      "items": [
+        "OAuth 2.0",
+        "JWT",
+        "Okta PKCE",
+        "RBAC",
+        "Microservices",
+        "Event-Driven Architecture",
+        "SSR/SSG",
+        "API Gateway"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Belhaven University",
+      "degree": "Doctor of Business Administration",
+      "specialization": "Applied Artificial Intelligence",
+      "startDate": "Aug 2026",
+      "endDate": "Present",
+      "location": "Jackson, MS"
+    },
+    {
+      "institution": "University of Central Missouri",
+      "degree": "Master of Science",
+      "specialization": "Computer Science",
+      "startDate": "Aug 2022",
+      "endDate": "Dec 2023",
+      "location": "Warrensburg, MO"
+    }
+  ],
+  "certifications": [],
+  "links": {
+    "email": "koppumadhu2020@gmail.com",
+    "github": "https://github.com/MadhuKoppu",
+    "linkedin": "https://www.linkedin.com/in/madhu-koppu/",
+    "booking": ""
+  },
+  "recruiter": {
+    "targetRoles": [
+      "Full Stack Engineer (Java / React)",
+      "AI Engineer",
+      "LLM Application Engineer"
+    ],
+    "yearsExperience": 5,
+    "availability": "TODO",
+    "workAuthorization": "TODO",
+    "resumeUrl": "/resume.pdf"
+  },
+  "now": "",
+  "caseStudies": [],
+  "featuredRepos": ["medhai", "order-pipeline-aws-emulator", "qready-scanner"],
+  "hiddenRepos": [],
+  "chatbot": {
+    "facts": [
+      "Madhu has worked across financial services, retail, and banking.",
+      "Madhu is pursuing a Doctor of Business Administration focused on Applied Artificial Intelligence at Belhaven University.",
+      "Madhu's public projects include MedhAI, order-pipeline-aws-emulator, and qready-scanner."
+    ],
+    "faq": [
+      {
+        "question": "What industries has Madhu worked in?",
+        "answer": "Madhu's experience includes financial services, retail, and banking."
+      },
+      {
+        "question": "What is Madhu studying?",
+        "answer": "Madhu is pursuing a Doctor of Business Administration focused on Applied Artificial Intelligence at Belhaven University."
+      },
+      {
+        "question": "How can I contact Madhu?",
+        "answer": "Email Madhu at koppumadhu2020@gmail.com or use the contact form."
+      }
+    ]
+  }
+}
