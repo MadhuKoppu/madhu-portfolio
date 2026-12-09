@@ -1,12 +1,36 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ChatWidget } from "@/components/chat-widget";
+import { AuroraBackground } from "@/components/aurora-background";
+import { RecruiterBanner } from "@/components/recruiter-banner";
+import { recruiterModeInitScript } from "@/components/recruiter-toggle";
+import { SpotlightTracker } from "@/components/spotlight-tracker";
 import { env } from "@/lib/env";
 import { profile } from "@/lib/profile";
 import "./globals.css";
+
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#07060f" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f6ff" },
+  ],
+};
 
 const siteUrl = env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
 
@@ -60,14 +84,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   };
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      className={`${sans.variable} ${display.variable} ${mono.variable}`}
+      lang="en"
+      suppressHydrationWarning
+    >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: recruiterModeInitScript }} />
         <ThemeProvider>
+          <AuroraBackground />
+          <SpotlightTracker />
           <a className="skip-link" href="#main-content">
             Skip to content
           </a>
           <SiteHeader />
           <main className="site-main" id="main-content">
+            <RecruiterBanner />
             {children}
           </main>
           <ChatWidget />

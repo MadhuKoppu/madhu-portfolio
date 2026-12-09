@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, Moon, Sun } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
-import { trackEvent } from "@/components/analytics";
 import { CommandPalette } from "@/components/command-palette";
+import { RecruiterToggle } from "@/components/recruiter-toggle";
 import { Button } from "@/components/ui/button";
 
 const links = [
@@ -16,48 +17,57 @@ const links = [
   ["Notes", "/notes"],
   ["Architecture", "/architecture"],
   ["Contact", "/contact"],
-];
+] as const;
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  function toggleRecruiterMode() {
-    trackEvent("recruiter_mode_toggled", { enabled: pathname !== "/recruiter" });
-  }
+  const nextTheme = resolvedTheme === "light" ? "dark" : "light";
 
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link aria-label="MK — Madhu Koppu home" className="wordmark" href="/">
-          MK<span aria-hidden="true">.</span>
+        <Link className="wordmark" href="/">
+          <span aria-hidden="true" className="wordmark-mark">
+            MK
+          </span>
+          <span className="wordmark-text">Madhu Koppu</span>
         </Link>
         <nav aria-label="Main navigation" className="desktop-nav">
-          {links.map(([label, href]) => (
-            <Link
-              aria-current={pathname === href ? "page" : undefined}
-              href={href}
-              key={href}
-            >
-              {label}
-            </Link>
-          ))}
-          <Link
-            aria-current={pathname === "/recruiter" ? "page" : undefined}
-            className="recruiter-link"
-            href="/recruiter"
-            onClick={toggleRecruiterMode}
-          >
-            Recruiter mode
-          </Link>
+          {links.map(([label, href]) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link aria-current={active ? "page" : undefined} href={href} key={href}>
+                {active && (
+                  <motion.span
+                    aria-hidden="true"
+                    className="nav-pill"
+                    layoutId="nav-pill"
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 420, damping: 34 }
+                    }
+                  />
+                )}
+                <span className="nav-label">{label}</span>
+              </Link>
+            );
+          })}
         </nav>
         <div className="header-actions">
+          <RecruiterToggle className="recruiter-switch-desktop" />
           <CommandPalette />
           <Button
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            aria-label={`Switch to ${nextTheme} theme`}
             className="icon-button"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            onClick={() => setTheme(nextTheme)}
             size="icon"
             variant="ghost"
           >
@@ -65,6 +75,7 @@ export function SiteHeader() {
             <Moon aria-hidden="true" className="theme-icon theme-icon-dark" />
           </Button>
           <Button
+            aria-controls="mobile-navigation"
             aria-expanded={menuOpen}
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             className="mobile-menu-button"
@@ -72,27 +83,35 @@ export function SiteHeader() {
             size="icon"
             variant="ghost"
           >
-            <Menu aria-hidden="true" />
+            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </Button>
         </div>
       </div>
-      {menuOpen && (
-        <nav aria-label="Mobile navigation" className="mobile-nav">
-          {[...links, ["Recruiter mode", "/recruiter"]].map(([label, href]) => (
-            <Link
-              aria-current={pathname === href ? "page" : undefined}
-              href={href}
-              key={href}
-              onClick={() => {
-                if (href === "/recruiter") toggleRecruiterMode();
-                setMenuOpen(false);
-              }}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            animate={{ opacity: 1, y: 0 }}
+            aria-label="Mobile navigation"
+            className="mobile-nav"
+            exit={{ opacity: 0, y: -8 }}
+            id="mobile-navigation"
+            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
+          >
+            {links.map(([label, href]) => (
+              <Link
+                aria-current={isActive(pathname, href) ? "page" : undefined}
+                href={href}
+                key={href}
+                onClick={() => setMenuOpen(false)}
+              >
+                {label}
+              </Link>
+            ))}
+            <RecruiterToggle />
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

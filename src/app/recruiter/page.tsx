@@ -6,33 +6,23 @@ import { Card } from "@/components/ui/card";
 import { TrackedLink } from "@/components/tracked-link";
 import { profile } from "@/lib/profile";
 import { isFilled } from "@/lib/content";
+import { coreStack, domains } from "@/lib/profile-derived";
+import { CountUp } from "@/components/count-up";
 
 export const metadata: Metadata = {
   title: "Recruiter mode",
   description: `A concise recruiter snapshot for ${profile.name}.`,
 };
 
-const highlights = [
-  { value: "80%", label: "Front-end performance improvement during React migration." },
-  {
-    value: "60%",
-    label: "Fewer post-deployment bugs through testing and quality practices.",
-  },
-  { value: "30%", label: "Less UI code duplication from reusable components." },
-];
-
 export default function RecruiterPage() {
-  const skills = profile.skills
-    .filter((group) =>
-      ["Languages", "Backend", "Frontend", "Cloud & DevOps"].includes(group.category),
-    )
-    .flatMap((group) => group.items);
+  const skills = coreStack;
+  const highlights = profile.highlights.slice(0, 3);
 
   return (
-    <div className="page-shell">
+    <div className="page-shell recruiter-page">
       <header className="page-heading">
         <p className="eyebrow">Recruiter mode · 30-second overview</p>
-        <h1>{profile.name}</h1>
+        <h1 className="gradient-text">{profile.name}</h1>
         <p className="hero-positioning">{profile.positioningLine}</p>
       </header>
 
@@ -94,8 +84,14 @@ export default function RecruiterPage() {
         </div>
         <div className="recruiter-highlights">
           {highlights.map((highlight) => (
-            <Card className="highlight-card" key={highlight.value}>
-              <strong>{highlight.value}</strong>
+            <Card className="highlight-card" key={highlight.label}>
+              <strong>
+                <CountUp
+                  prefix={highlight.prefix}
+                  suffix={highlight.suffix}
+                  value={highlight.value}
+                />
+              </strong>
               <p className="muted">{highlight.label}</p>
             </Card>
           ))}
@@ -118,7 +114,7 @@ export default function RecruiterPage() {
           <h2 id="domains-heading">Domains</h2>
         </div>
         <div className="chip-list">
-          {["Banking", "Retail", "Financial services"].map((domain) => (
+          {domains.map((domain) => (
             <Badge key={domain}>{domain}</Badge>
           ))}
         </div>
