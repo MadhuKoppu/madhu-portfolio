@@ -160,8 +160,34 @@
   ],
   "skills": [
     {
+      "category": "AI & LLM Engineering",
+      "items": [
+        "LLM application development",
+        "RAG pipelines",
+        "Prompt engineering",
+        "Spring AI",
+        "Structured LLM output",
+        "LLM guardrails & fallbacks",
+        "Multi-provider LLM integration",
+        "OpenAI API",
+        "Anthropic API",
+        "Google Gemini",
+        "Groq",
+        "Ollama"
+      ]
+    },
+    {
       "category": "Languages",
-      "items": ["Java 8/11/17", "JavaScript", "TypeScript", "SQL", "PL/SQL", "C++", "C"]
+      "items": [
+        "Java 8/11/17",
+        "JavaScript",
+        "TypeScript",
+        "Python",
+        "SQL",
+        "PL/SQL",
+        "C++",
+        "C"
+      ]
     },
     {
       "category": "Backend",
@@ -295,20 +321,27 @@
     "name": "MedhAI",
     "greeting": "Hi, I’m MedhAI. Ask me about Madhu’s experience, skills, education, or public projects.",
     "starterQuestions": [
+      "What AI and LLM work has Madhu done?",
       "What industries has Madhu worked in?",
       "What has Madhu built with Kafka?",
-      "What is Madhu studying?",
       "How can I contact Madhu?"
     ],
     "facts": [
       "Madhu has worked across financial services, retail, and banking.",
       "Madhu is pursuing a Doctor of Business Administration focused on Applied Artificial Intelligence at Belhaven University.",
-      "Madhu's public projects include MedhAI, order-pipeline-aws-emulator, and qready-scanner."
+      "Madhu's public projects include MedhAI, order-pipeline-aws-emulator, and qready-scanner.",
+      "Madhu builds LLM applications. MedhAI is a Python desktop app with provider adapters for Google Gemini, OpenAI, Anthropic, Groq, DeepSeek, xAI, OpenRouter, Mistral, Perplexity, Cohere, Ollama and OpenAI-compatible APIs, used for resume tailoring and application email drafting with human review controls.",
+      "In order-pipeline-aws-emulator, Madhu used Spring AI ChatClient with structured output into a Java record, OpenAI, Anthropic and Ollama providers, a 5-second timeout, one retry, validation and a rule-based fallback to make an LLM order-insight step idempotent.",
+      "This portfolio’s MedhAI assistant uses retrieval over verified profile and repository facts, with optional Gemini or Groq models and a local fallback that needs no API key."
     ],
     "faq": [
       {
         "question": "What industries has Madhu worked in?",
         "answer": "Madhu's experience includes financial services, retail, and banking."
+      },
+      {
+        "question": "What AI and LLM work has Madhu done?",
+        "answer": "Madhu builds LLM applications: MedhAI, a multi-provider AI desktop app for resume tailoring and outreach drafting; a Spring AI order-insight step with structured output, timeouts and rule-based fallbacks in order-pipeline-aws-emulator; and this site’s retrieval-grounded MedhAI assistant. Madhu is also pursuing a Doctor of Business Administration in Applied Artificial Intelligence."
       },
       {
         "question": "What is Madhu studying?",

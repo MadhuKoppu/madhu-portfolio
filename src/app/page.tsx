@@ -189,7 +189,12 @@ export default async function HomePage() {
             </p>
             <ul aria-label={`${group.category} skills`} className="chip-list">
               {group.items.slice(0, 8).map((skill) => (
-                <li className="badge" key={skill}>
+                <li
+                  className={
+                    /(AI|LLM)/.test(group.category) ? "badge badge-ai" : "badge"
+                  }
+                  key={skill}
+                >
                   {skill}
                 </li>
               ))}

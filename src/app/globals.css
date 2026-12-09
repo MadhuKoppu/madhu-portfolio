@@ -999,6 +999,8 @@ h3 {
   position: relative;
   display: inline-flex;
   min-height: 46px;
+  padding: 0 1.2rem;
+  white-space: nowrap;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
@@ -1109,6 +1111,7 @@ h3 {
 .button-icon {
   min-height: 40px;
   width: 40px;
+  padding: 0;
 }
 
 .badge {
@@ -1139,6 +1142,16 @@ h3 {
   border-color: color-mix(in srgb, var(--success) 45%, transparent);
   color: var(--success);
   background: color-mix(in srgb, var(--success) 10%, transparent);
+}
+
+.badge-ai {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--foreground);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--accent) 18%, transparent),
+    color-mix(in srgb, var(--accent-2) 10%, transparent)
+  );
 }
 
 .chip-list,

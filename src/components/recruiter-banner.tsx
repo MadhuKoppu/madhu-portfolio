@@ -4,7 +4,7 @@ import { RecruiterExitButton } from "@/components/recruiter-toggle";
 import { TrackedLink } from "@/components/tracked-link";
 import { isFilled } from "@/lib/content";
 import { profile } from "@/lib/profile";
-import { coreStack, domains } from "@/lib/profile-derived";
+import { aiSkills, coreStack, domains } from "@/lib/profile-derived";
 
 /** Rendered on every page; visible only while recruiter mode is on (see CSS). */
 export function RecruiterBanner() {
@@ -83,6 +83,15 @@ export function RecruiterBanner() {
                 {highlight.suffix}
               </strong>{" "}
               {highlight.label}
+            </li>
+          ))}
+        </ul>
+      )}
+      {aiSkills.length > 0 && (
+        <ul aria-label="AI skills" className="chip-list chip-list-ai">
+          {aiSkills.map((skill) => (
+            <li className="badge badge-ai" key={skill}>
+              {skill}
             </li>
           ))}
         </ul>

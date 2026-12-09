@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { TrackedLink } from "@/components/tracked-link";
 import { profile } from "@/lib/profile";
 import { isFilled } from "@/lib/content";
-import { coreStack, domains } from "@/lib/profile-derived";
+import { aiSkills, coreStack, domains } from "@/lib/profile-derived";
 import { CountUp } from "@/components/count-up";
 
 export const metadata: Metadata = {
@@ -97,6 +97,21 @@ export default function RecruiterPage() {
           ))}
         </div>
       </section>
+
+      {aiSkills.length > 0 && (
+        <section aria-labelledby="ai-heading" className="section">
+          <div className="section-heading">
+            <h2 id="ai-heading">AI &amp; LLM engineering</h2>
+          </div>
+          <ul className="chip-list chip-list-ai">
+            {aiSkills.map((skill) => (
+              <li className="badge badge-ai" key={skill}>
+                {skill}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="stack-heading" className="section">
         <div className="section-heading">
