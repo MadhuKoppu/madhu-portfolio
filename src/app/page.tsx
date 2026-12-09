@@ -102,7 +102,7 @@ export default async function HomePage() {
           {isFilled(profile.recruiter.availability) && (
             <p className="open-badge hero-enter hero-enter-2">
               <span aria-hidden="true" className="open-dot" />
-              Open to roles · {profile.recruiter.availability}
+              {profile.recruiter.availability}
             </p>
           )}
           <div className="hero-actions hero-enter hero-enter-3">

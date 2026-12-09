@@ -300,7 +300,7 @@
     "email": "koppumadhu2020@gmail.com",
     "github": "https://github.com/MadhuKoppu",
     "linkedin": "https://www.linkedin.com/in/madhu-koppu/",
-    "booking": ""
+    "booking": "https://calendar.app.google/bkFKCKSicK1PMnnJA"
   },
   "recruiter": {
     "targetRoles": [
@@ -309,7 +309,7 @@
       "LLM Application Engineer"
     ],
     "yearsExperience": 5,
-    "availability": "TODO",
+    "availability": "Open to work",
     "workAuthorization": "TODO",
     "resumeUrl": "/resume.pdf"
   },
@@ -349,7 +349,7 @@
       },
       {
         "question": "How can I contact Madhu?",
-        "answer": "Email Madhu at koppumadhu2020@gmail.com or use the contact form."
+        "answer": "Email Madhu at koppumadhu2020@gmail.com, use the contact form, or book a 15-minute chat through Madhu’s calendar link."
       }
     ]
   }
