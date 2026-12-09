@@ -45,6 +45,28 @@ function apiHeaders(accept = "application/vnd.github+json") {
   };
 }
 
+/**
+ * Parse a GitHub JSON body defensively. Statistics endpoints can answer 200/204
+ * with an empty body while GitHub is still computing; treat that as "no data".
+ */
+async function readJson(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (!text.trim()) return null;
+  return JSON.parse(text);
+}
+
+/** Optional per-repository extras must never fail a page build. */
+function logSoftFailure(what: string, repository: GitHubRepository, error: unknown) {
+  console.warn(
+    JSON.stringify({
+      event: "github_optional_data_unavailable",
+      what,
+      repository: repository.full_name,
+      reason: error instanceof Error ? error.message : String(error),
+    }),
+  );
+}
+
 async function githubFetch(url: string, accept?: string): Promise<Response> {
   return fetch(url, {
     headers: apiHeaders(accept),
@@ -134,39 +156,59 @@ export async function getRepositoryFile(
 export async function getRepositoryLanguages(
   repository: GitHubRepository,
 ): Promise<Record<string, number>> {
-  const response = await githubFetch(
-    `${GITHUB_API}/repos/${repository.full_name}/languages`,
-  );
-  if (!response.ok) {
-    throw new Error(`GitHub languages request failed (${response.status}).`);
+  try {
+    const response = await githubFetch(
+      `${GITHUB_API}/repos/${repository.full_name}/languages`,
+    );
+    if (!response.ok) {
+      throw new Error(`GitHub languages request failed (${response.status}).`);
+    }
+    return z.record(z.string(), z.number()).parse((await readJson(response)) ?? {});
+  } catch (error) {
+    logSoftFailure("languages", repository, error);
+    return {};
   }
-  return z.record(z.string(), z.number()).parse(await response.json());
 }
 
 export async function getRepositoryCommits(repository: GitHubRepository) {
-  const response = await githubFetch(
-    `${GITHUB_API}/repos/${repository.full_name}/commits?per_page=5`,
-  );
-  if (!response.ok) {
-    throw new Error(`GitHub commits request failed (${response.status}).`);
+  try {
+    const response = await githubFetch(
+      `${GITHUB_API}/repos/${repository.full_name}/commits?per_page=5`,
+    );
+    if (response.status === 409) return []; // empty repository
+    if (!response.ok) {
+      throw new Error(`GitHub commits request failed (${response.status}).`);
+    }
+    return z.array(commitSchema).parse((await readJson(response)) ?? []);
+  } catch (error) {
+    logSoftFailure("commits", repository, error);
+    return [];
   }
-  return z.array(commitSchema).parse(await response.json());
 }
 
 export async function getRepositoryActivity(
   repository: GitHubRepository,
 ): Promise<number[]> {
-  const response = await githubFetch(
-    `${GITHUB_API}/repos/${repository.full_name}/stats/commit_activity`,
-  );
-  if (response.status === 202 || response.status === 404) return [];
-  if (!response.ok) {
-    throw new Error(`GitHub commit activity request failed (${response.status}).`);
+  try {
+    const response = await githubFetch(
+      `${GITHUB_API}/repos/${repository.full_name}/stats/commit_activity`,
+    );
+    if (response.status === 202 || response.status === 204 || response.status === 404) {
+      return [];
+    }
+    if (!response.ok) {
+      throw new Error(`GitHub commit activity request failed (${response.status}).`);
+    }
+    const body = await readJson(response);
+    if (!Array.isArray(body)) return [];
+    return z
+      .array(z.object({ total: z.number() }))
+      .parse(body)
+      .map((week) => week.total);
+  } catch (error) {
+    logSoftFailure("commit activity", repository, error);
+    return [];
   }
-  const activity = z
-    .array(z.object({ total: z.number() }))
-    .parse(await response.json());
-  return activity.map((week) => week.total);
 }
 
 export async function getRepositoryAdrs(repository: GitHubRepository) {
