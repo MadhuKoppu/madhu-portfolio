@@ -25,15 +25,26 @@ function createProfileSnippets(): ChatSnippet[] {
       source: "Profile - Facts",
       kind: "profile" as const,
     })),
-    ...profile.experience.flatMap((experience) =>
-      experience.highlights.map((text, index) => ({
+    ...profile.experience.flatMap((experience) => [
+      {
+        id: `experience-${experience.company}-overview`,
+        title: experience.client ?? experience.company,
+        text: `${experience.role} at ${experience.company}${
+          experience.client ? ` for ${experience.client}` : ""
+        }${experience.domain ? ` (${experience.domain})` : ""}, ${experience.startDate} to ${
+          experience.endDate
+        }.${experience.stack.length ? ` Stack: ${experience.stack.join(", ")}.` : ""}`,
+        source: `Experience - ${experience.client ?? experience.company}`,
+        kind: "experience" as const,
+      },
+      ...experience.highlights.map((text, index) => ({
         id: `experience-${experience.company}-${index}`,
         title: experience.client ?? experience.company,
         text,
         source: `Experience - ${experience.client ?? experience.company}`,
         kind: "experience" as const,
       })),
-    ),
+    ]),
     ...profile.skills.map((group) => ({
       id: `skill-${group.category}`,
       title: group.category,

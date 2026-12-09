@@ -18,7 +18,11 @@ type Message = {
   bookingUrl?: string;
 };
 
-const starters = profile.chatbot.faq.slice(0, 3).map((item) => item.question);
+const starters = (
+  profile.chatbot.starterQuestions.length
+    ? profile.chatbot.starterQuestions
+    : profile.chatbot.faq.map((item) => item.question)
+).slice(0, 4);
 
 export function ChatPanel({
   initialQuestion,
@@ -33,8 +37,7 @@ export function ChatPanel({
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content:
-        "Hi, I’m MedhAI. Ask me about Madhu’s experience, skills, education, or public projects.",
+      content: profile.chatbot.greeting,
     },
   ]);
   const transcript = useRef<HTMLDivElement>(null);
