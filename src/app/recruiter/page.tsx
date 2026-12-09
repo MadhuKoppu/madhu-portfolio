@@ -43,9 +43,7 @@ export default function RecruiterPage() {
             <MapPin aria-hidden="true" size={16} /> {profile.location}
           </p>
           {isFilled(profile.recruiter.availability) && (
-            <p className="open-badge">
-              Open to roles · {profile.recruiter.availability}
-            </p>
+            <p className="open-badge">{profile.recruiter.availability}</p>
           )}
           {isFilled(profile.recruiter.workAuthorization) && (
             <p className="muted">
