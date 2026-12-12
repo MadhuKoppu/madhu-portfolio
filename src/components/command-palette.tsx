@@ -5,6 +5,7 @@ import { Command, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { trackEvent } from "@/components/analytics";
 
 type SearchItem = { label: string; href: string; category: string };
 
@@ -41,6 +42,7 @@ export function CommandPalette() {
 
   useEffect(() => {
     if (!open) return;
+    trackEvent("palette_opened");
     let active = true;
     fetch("/api/search-index")
       .then(async (response) => {

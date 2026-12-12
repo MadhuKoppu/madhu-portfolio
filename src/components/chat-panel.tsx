@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { chatRequestSchema } from "@/content/chat.schema";
 import { TrackedLink } from "@/components/tracked-link";
+import { trackEvent } from "@/components/analytics";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/lib/profile";
@@ -156,6 +157,7 @@ export function ChatPanel({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    trackEvent("chat_question", { surface: compact ? "widget" : "chat page" });
     void sendQuestion(input);
   }
 
@@ -216,7 +218,12 @@ export function ChatPanel({
               className="badge starter-button"
               disabled={pending}
               key={question}
-              onClick={() => void sendQuestion(question)}
+              onClick={() => {
+                trackEvent("chat_question", {
+                  surface: compact ? "widget starter" : "chat page starter",
+                });
+                void sendQuestion(question);
+              }}
               type="button"
             >
               {question}

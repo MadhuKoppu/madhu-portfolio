@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { profile } from "@/lib/profile";
 
-const technologies = profile.skills.flatMap((group) => group.items);
+const technologies = [...new Set(profile.skills.flatMap((group) => group.items))];
 const half = Math.ceil(technologies.length / 2);
 const rows = [technologies.slice(0, half), technologies.slice(half)];
 

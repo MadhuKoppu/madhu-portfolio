@@ -63,7 +63,7 @@ export function createOpenGraphImage(
           {subtitle}
         </div>
       </div>
-      <div style={{ color: "#b7f47b", fontSize: 22 }}>madhu-koppu · portfolio</div>
+      <div style={{ color: "#b7f47b", fontSize: 22 }}>madhukoppu.dev</div>
     </div>,
     openGraphImageSize,
   );

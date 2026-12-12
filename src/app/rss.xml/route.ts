@@ -1,4 +1,4 @@
-import { env } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
 import { getNotes } from "@/lib/notes";
 import { profile } from "@/lib/profile";
 
@@ -13,7 +13,6 @@ function escapeXml(value: string) {
 
 export async function GET() {
   const notes = await getNotes();
-  const siteUrl = env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
   const items = notes
     .map(
       (note) => `<item>

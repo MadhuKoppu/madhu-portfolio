@@ -28,6 +28,10 @@ facts.
 - Upstash-backed, anonymous question and project-view insights. The log stores
   only question text, source labels, and an answered flag; it does not store IPs
   or user IDs.
+- Cookieless first-party analytics at `/admin/analytics`: daily page views,
+  unique visitors, top pages, referrers, countries, devices, interactions and a
+  live activity feed. No cookies, no stored IPs; Do Not Track and Global Privacy
+  Control are honoured (see ADR 0006).
 - Contact form sends JSON to Formspree with client-side Zod validation and a
   honeypot. The public résumé PDF has its phone number redacted.
 - Dynamic Open Graph images, sitemap, robots, Person JSON-LD, security headers,
@@ -87,7 +91,7 @@ only when enabling the corresponding integration. Never commit `.env.local`.
 
 The local chat, live GitHub projects, and public pages work without optional
 tokens. The admin editor requires OAuth credentials and `GITHUB_CONTENT_TOKEN`.
-Insights remain unavailable until both Upstash variables are set.
+Insights and analytics remain unavailable until both Upstash variables are set.
 
 ## Deploy to Vercel Hobby
 
@@ -96,17 +100,18 @@ Insights remain unavailable until both Upstash variables are set.
 2. In Vercel, **Add New → Project**, import `MadhuKoppu/madhu-portfolio`, and
    select the merged `main` branch.
 3. Keep the detected Next.js build settings (`npm run build`). Set
-   `NEXT_PUBLIC_SITE_URL` to the production domain and add
+   `NEXT_PUBLIC_SITE_URL=https://madhukoppu.dev` and add
    `NEXT_PUBLIC_FORMSPREE_ENDPOINT=https://formspree.io/f/xeozeobd`.
 4. To enable the private admin, create a GitHub OAuth App under **GitHub →
    Settings → Developer settings → OAuth Apps**:
-   - Homepage URL: the Vercel production URL
+   - Homepage URL: `https://madhukoppu.dev`
    - Authorization callback URL:
-     `https://YOUR_DOMAIN/api/auth/callback/github`
+     `https://madhukoppu.dev/api/auth/callback/github`
    - For local development, create a separate OAuth app with callback
      `http://localhost:3000/api/auth/callback/github`.
 5. In Vercel project settings, add `GITHUB_ID`, `GITHUB_SECRET`,
-   `NEXTAUTH_URL`, and a cryptographically random `NEXTAUTH_SECRET`.
+   `NEXTAUTH_URL=https://madhukoppu.dev`, and a cryptographically random
+   `NEXTAUTH_SECRET`.
    Keep `ADMIN_GITHUB_LOGIN=MadhuKoppu`.
 6. Create a GitHub **fine-grained personal access token** restricted to
    `MadhuKoppu/madhu-portfolio`. Grant **Contents: Read and write** only; do not
@@ -128,6 +133,25 @@ field, validates the complete object against the shared Zod schema, then commits
 `content/profile.json`. `/admin/notes` creates and edits MDX files.
 `GITHUB_CONTENT_TOKEN` is used only server-side; Vercel rebuilds automatically
 after a commit.
+
+### Signing in
+
+Being signed in to github.com is not enough: the site needs its own session.
+Open `/admin`; it redirects to `/api/auth/signin`, where **Sign in with GitHub**
+completes the OAuth flow and returns you to the admin. The admin header then
+shows "Signed in as @login".
+
+If `/admin` shows a 404 instead of the sign-in page:
+
+- `GITHUB_ID`, `GITHUB_SECRET` or `NEXTAUTH_SECRET` is missing in that
+  environment (in local development the page names the missing variables);
+- the OAuth app's callback URL does not exactly match
+  `https://madhukoppu.dev/api/auth/callback/github`, or `NEXTAUTH_URL` points at a
+  different domain; or
+- the GitHub account you signed in with is not `ADMIN_GITHUB_LOGIN`. Use
+  `/api/auth/signout` and sign in with the right account.
+
+Redeploy after changing Vercel environment variables.
 
 ## MedhAI
 
