@@ -13,7 +13,8 @@ const nextConfig: NextConfig = {
     const contentSecurityPolicy = [
       "default-src 'self'",
       "base-uri 'self'",
-      "form-action 'self' https://formspree.io",
+      // GitHub is needed because the Auth.js sign-in form redirects to GitHub OAuth.
+      "form-action 'self' https://formspree.io https://github.com",
       "frame-ancestors 'none'",
       "object-src 'none'",
       "img-src 'self' data: blob: https:",
