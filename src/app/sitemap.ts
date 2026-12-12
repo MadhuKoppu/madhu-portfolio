@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getNotes } from "@/lib/notes";
 import { getRepositories } from "@/lib/github";
-import { env } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
 import { profile } from "@/lib/profile";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
+  const baseUrl = siteUrl;
   const staticRoutes = [
     "",
     "/about",

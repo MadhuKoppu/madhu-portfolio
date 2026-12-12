@@ -5,11 +5,12 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ChatWidget } from "@/components/chat-widget";
+import { ActivityTracker } from "@/components/activity-tracker";
 import { AuroraBackground } from "@/components/aurora-background";
 import { RecruiterBanner } from "@/components/recruiter-banner";
 import { recruiterModeInitScript } from "@/components/recruiter-toggle";
 import { SpotlightTracker } from "@/components/spotlight-tracker";
-import { env } from "@/lib/env";
+import { env, siteUrl } from "@/lib/env";
 import { profile } from "@/lib/profile";
 import "./globals.css";
 
@@ -31,8 +32,6 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#f7f6ff" },
   ],
 };
-
-const siteUrl = env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -103,6 +102,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <ChatWidget />
+          <ActivityTracker />
           <SiteFooter />
           <script
             dangerouslySetInnerHTML={{

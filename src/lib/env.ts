@@ -55,3 +55,9 @@ const environmentSchema = z
   });
 
 export const env = environmentSchema.parse(process.env);
+
+/** Canonical public origin, without a trailing slash. */
+export const siteUrl = (env.NEXT_PUBLIC_SITE_URL ?? "https://madhukoppu.dev").replace(
+  /\/+$/,
+  "",
+);

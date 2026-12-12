@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { MessageCircle, X } from "lucide-react";
 import { type ComponentType, useEffect, useState } from "react";
+import { trackEvent } from "@/components/analytics";
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -31,7 +32,10 @@ export function ChatWidget() {
     <Dialog.Root
       onOpenChange={(value) => {
         setOpen(value);
-        if (value) setLoadError(false);
+        if (value) {
+          setLoadError(false);
+          trackEvent("chat_opened");
+        }
       }}
       open={open}
     >
