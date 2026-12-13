@@ -19,7 +19,13 @@ const environmentSchema = z
     NEXTAUTH_SECRET: z.string().optional(),
     GITHUB_ID: z.string().optional(),
     GITHUB_SECRET: z.string().optional(),
-    ADMIN_GITHUB_LOGIN: z.string().default("MadhuKoppu"),
+    // Tolerate whitespace or quotes pasted into the hosting dashboard.
+    ADMIN_GITHUB_LOGIN: z
+      .string()
+      .default("MadhuKoppu")
+      .transform(
+        (value) => value.trim().replace(/^["'@]+|["']+$/g, "") || "MadhuKoppu",
+      ),
     GEMINI_API_KEY: z.string().optional(),
     GROQ_API_KEY: z.string().optional(),
     UPSTASH_REDIS_REST_URL: optionalUrl,
