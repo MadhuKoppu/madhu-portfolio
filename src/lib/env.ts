@@ -10,7 +10,11 @@ const environmentSchema = z
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     NEXT_PUBLIC_SITE_URL: optionalUrl,
     NEXT_PUBLIC_GITHUB_USERNAME: z.string().default("MadhuKoppu"),
-    NEXT_PUBLIC_FORMSPREE_ENDPOINT: optionalUrl,
+    // Public Formspree form for the contact page; the endpoint is not a secret.
+    NEXT_PUBLIC_FORMSPREE_ENDPOINT: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().url().default("https://formspree.io/f/xeozeobd"),
+    ),
     NEXT_PUBLIC_ANALYTICS_ENABLED: z.enum(["true", "false"]).default("false"),
     GITHUB_TOKEN: z.string().optional(),
     GITHUB_CONTENT_TOKEN: z.string().optional(),
