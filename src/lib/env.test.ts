@@ -23,3 +23,20 @@ describe("ADMIN_GITHUB_LOGIN", () => {
     expect(await adminLoginFor(input)).toBe(expected);
   });
 });
+
+describe("Upstash credentials", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("falls back to the Vercel Marketplace KV_REST_API_* names", async () => {
+    vi.resetModules();
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "https://example-123.upstash.io");
+    vi.stubEnv("KV_REST_API_TOKEN", "token-abc");
+    const { env } = await import("@/lib/env");
+    expect(env.UPSTASH_REDIS_REST_URL).toBe("https://example-123.upstash.io");
+    expect(env.UPSTASH_REDIS_REST_TOKEN).toBe("token-abc");
+  });
+});
