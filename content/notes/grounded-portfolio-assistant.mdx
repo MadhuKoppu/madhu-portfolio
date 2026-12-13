@@ -1,0 +1,46 @@
+---
+title: "Building a portfolio assistant that doesn't make things up"
+date: "2026-12-12"
+summary: "How I built MedhAI, the chat assistant on this site: local retrieval first, optional LLMs second, sources on every answer, and a graceful fallback when a provider fails."
+tags: ["RAG","LLM","Next.js","TypeScript","AI engineering"]
+repo: "madhu-portfolio"
+linkedinUrl: ""
+draft: false
+---
+
+
+Most portfolio chatbots are a thin wrapper around an LLM with a long prompt. They sound confident, and they will happily invent a job I never had. For a site that recruiters read, that is worse than having no chatbot at all.
+
+So I set one rule for MedhAI: **every answer must come from something I can point to.**
+
+## Retrieval first
+
+Before any model is involved, the question is matched against my profile and summaries of my public GitHub repositories using a small in-memory search index (MiniSearch). That step alone answers a lot of questions, such as "What has Madhu built with Spring Boot?", with no external API call.
+
+The matched snippets become the only context the answer is allowed to use.
+
+## LLMs are optional, not required
+
+If a Gemini or Groq key is configured, the same retrieved snippets are sent to the model so it can write a friendlier answer. If neither key is set, a local adapter composes the answer from the snippets directly.
+
+Either way, the model never sees anything except the retrieved context.
+
+## Fail soft
+
+Free-tier APIs fail. Each provider call has an 8-second timeout, and any error or timeout falls back to the local answer. A visitor gets a slightly plainer reply instead of an error message.
+
+## Show the receipts
+
+Every reply shows where it came from: source chips like *from: Experience* or *from: a repository README*. If nothing relevant was found, MedhAI says so instead of guessing.
+
+## Learn from the gaps
+
+Questions MedhAI couldn't answer are logged anonymously, with only the question text and the sources it checked. No IPs and no user IDs. That list tells me exactly what to add to my profile next.
+
+## What I took away
+
+- Retrieval quality matters more than model choice.
+- A fallback path is a feature, not an afterthought.
+- Showing sources builds more trust than a better-sounding answer.
+
+Try it yourself: open **Ask MedhAI** at the bottom right of any page.
