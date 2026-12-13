@@ -15,7 +15,9 @@ export function ContactForm({ endpoint }: { endpoint?: string }) {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    // React clears event.currentTarget once the handler awaits, so keep the form.
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     const values = {
       name: String(formData.get("name") ?? ""),
       email: String(formData.get("email") ?? ""),
@@ -63,7 +65,7 @@ export function ContactForm({ endpoint }: { endpoint?: string }) {
         } | null;
         throw new Error(errorBody?.error ?? "Formspree rejected the message.");
       }
-      event.currentTarget.reset();
+      form.reset();
       setStatus({
         state: "success",
         message: "Message sent. Thanks for reaching out!",
