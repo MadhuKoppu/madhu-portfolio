@@ -40,3 +40,16 @@ describe("Upstash credentials", () => {
     expect(env.UPSTASH_REDIS_REST_TOKEN).toBe("token-abc");
   });
 });
+
+describe("NEXT_PUBLIC_FORMSPREE_ENDPOINT", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("defaults to the portfolio's Formspree form when unset", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_FORMSPREE_ENDPOINT", "");
+    const { env } = await import("@/lib/env");
+    expect(env.NEXT_PUBLIC_FORMSPREE_ENDPOINT).toBe("https://formspree.io/f/xeozeobd");
+  });
+});
