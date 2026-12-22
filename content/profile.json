@@ -44,7 +44,7 @@
     {
       "company": "Infosys",
       "client": "Capital Group",
-      "role": "Full Stack Developer – Specialist Programmer",
+      "role": "Java Full Stack Developer",
       "startDate": "Jun 2025",
       "endDate": "Aug 2026",
       "location": "Irvine, CA",
@@ -135,7 +135,7 @@
     {
       "company": "Cognizant Technology Solutions",
       "client": "Albertsons Companies",
-      "role": "Programmer Specialist",
+      "role": "Software Engineer",
       "startDate": "Dec 2020",
       "endDate": "Jun 2022",
       "location": "Chennai, India",
@@ -164,6 +164,8 @@
       "items": [
         "LLM application development",
         "RAG pipelines",
+        "Model Context Protocol (MCP)",
+        "Human-in-the-loop approvals",
         "Prompt engineering",
         "Spring AI",
         "Structured LLM output",
@@ -179,14 +181,12 @@
     {
       "category": "Languages",
       "items": [
-        "Java 8/11/17",
+        "Java 8/11/17/21",
         "JavaScript",
         "TypeScript",
         "Python",
         "SQL",
-        "PL/SQL",
-        "C++",
-        "C"
+        "PL/SQL"
       ]
     },
     {
@@ -201,8 +201,7 @@
         "REST",
         "SOAP",
         "Node.js",
-        "Express.js",
-        "GraphQL"
+        "Express.js"
       ]
     },
     {
@@ -225,6 +224,7 @@
       "category": "Cloud & DevOps",
       "items": [
         "AWS",
+        "Oracle Cloud Infrastructure (OCI)",
         "Docker",
         "Kubernetes",
         "Helm",
@@ -256,6 +256,8 @@
         "Mockito",
         "Jest",
         "React Testing Library",
+        "Vitest",
+        "Playwright",
         "Postman",
         "Swagger/OpenAPI",
         "SonarQube",
@@ -315,7 +317,12 @@
   },
   "now": "",
   "caseStudies": [],
-  "featuredRepos": ["medhai", "order-pipeline-aws-emulator", "qready-scanner"],
+  "featuredRepos": [
+    "gatekeeper-mcp",
+    "order-pipeline-aws-emulator",
+    "medhai",
+    "qready-scanner"
+  ],
   "hiddenRepos": [],
   "chatbot": {
     "name": "MedhAI",
@@ -329,9 +336,10 @@
     "facts": [
       "Madhu has worked across financial services, retail, and banking.",
       "Madhu is pursuing a Doctor of Business Administration focused on Applied Artificial Intelligence at Belhaven University.",
-      "Madhu's public projects include MedhAI, order-pipeline-aws-emulator, and qready-scanner.",
+      "Madhu's public projects include gatekeeper-mcp, MedhAI, order-pipeline-aws-emulator, and qready-scanner.",
       "Madhu builds LLM applications. MedhAI is a Python desktop app with provider adapters for Google Gemini, OpenAI, Anthropic, Groq, DeepSeek, xAI, OpenRouter, Mistral, Perplexity, Cohere, Ollama and OpenAI-compatible APIs, used for resume tailoring and application email drafting with human review controls.",
       "In order-pipeline-aws-emulator, Madhu used Spring AI ChatClient with structured output into a Java record, OpenAI, Anthropic and Ollama providers, a 5-second timeout, one retry, validation and a rule-based fallback to make an LLM order-insight step idempotent.",
+      "In gatekeeper-mcp, Madhu built a Spring Boot and Spring AI MCP server that gates AI agent changes to Oracle Cloud with policy rules, model-based risk scoring and human approval, backed by PostgreSQL.",
       "This portfolio’s MedhAI assistant uses retrieval over verified profile and repository facts, with optional Gemini or Groq models and a local fallback that needs no API key."
     ],
     "faq": [
