@@ -1,0 +1,46 @@
+---
+title: "Counting visitors without cookies"
+date: "2026-12-21"
+summary: "How the private analytics on this site work: daily totals in Redis, approximate unique visitors with HyperLogLog, and no cookies or stored IP addresses."
+tags: ["Redis", "Privacy", "Next.js", "Analytics", "TypeScript"]
+repo: "madhu-portfolio"
+linkedinUrl: ""
+draft: false
+---
+
+I wanted to know whether anyone reads this site and which pages they open. I did not want to track people to find out.
+
+So I built a small analytics page into the admin area, using the Redis database the site already had.
+
+## What gets stored
+
+Each visit adds to a few daily counters: page views, referring site, country, type of device, and a fixed list of actions such as opening a project. There is also a short feed of the latest 300 actions, without anything that identifies the visitor. Daily data expires after 100 days.
+
+There are no cookies and nothing is saved in the browser. Visitors who send Do Not Track or Global Privacy Control are not recorded, and neither are known bots.
+
+## Counting people without keeping a list
+
+Unique visitors are the hard part. You need to recognize a repeat visit without remembering who visited.
+
+1. The server hashes the IP address and browser string together with a secret and today's date.
+2. The hash goes into a Redis **HyperLogLog**, a structure that estimates how many different values it has seen without keeping the values themselves.
+
+Because the date is part of the hash, the same person gets a different value tomorrow. I cannot follow anyone from one day to the next.
+
+```ts
+pipeline.pfadd(visitorsKey, visitorHash(ip, userAgent, now));
+```
+
+## What I gave up
+
+- The count is an estimate, with an error of about 1%. For a portfolio, that is fine.
+- Someone who visits on three days counts as three visitors over the week.
+- Two people on the same network with identical browsers can count as one.
+
+These are real limits, and I prefer them to knowing more about visitors than I need.
+
+## What I took away
+
+- Decide what question you are answering before you decide what to collect.
+- Aggregates are enough for most decisions about a small site.
+- Write the trade-offs down. Mine are in a [decision record](https://github.com/MadhuKoppu/madhu-portfolio/blob/main/docs/adr/0006-first-party-analytics.md) in the repository.

@@ -1,0 +1,61 @@
+---
+title: "The date parser that failed only on Wednesdays and Saturdays"
+date: "2026-12-21"
+summary: "A regex character class used where alternatives were intended, plus a two-digit year rule, made a date parser in smithy-typescript return 1925 or throw. How I found the cause and tested the fix."
+tags: ["TypeScript", "Regex", "Open source", "HTTP", "Testing"]
+repo: ""
+linkedinUrl: ""
+draft: false
+---
+
+HTTP has three date formats. Two are old, but RFC 9110 still says recipients must accept them. One of those is the RFC 850 format:
+
+```text
+Tuesday, 29-Apr-25 10:20:30 GMT
+```
+
+In `@smithy/core`, the library that handles serialization for the AWS SDK for JavaScript, the newer date parser accepted this format but had two bugs. That Tuesday came back as **1925**. The next day, a Wednesday, threw an error.
+
+## Bug one: square brackets are not a group
+
+The day name was matched like this:
+
+```js
+/(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:[ne|u?r]?s?day)?/;
+```
+
+`[ne|u?r]` looks like "ne, or u, or r". It is a character class, so it matches **one** character from that list. Walk through the week:
+
+- Mon + day, Fri + day, Sun + day: fine.
+- Tue + s + day: fine.
+- Thu + r + s + day: fine.
+- Wed + **nes** + day: needs two characters before the `s`. Fails.
+- Sat + **ur** + day: needs two characters. Fails.
+
+Five days out of seven worked, which is exactly how a bug like this survives. The fix is to spell out the full names. It is longer and much easier to read.
+
+## Bug two: which century is 25?
+
+The parser added 1900 to every two-digit year. The RFC has a rule for this: if the date appears to be more than 50 years in the future, it means the most recent past year with the same last two digits. So in 2026, `76` is 2076 and `77` is 1977.
+
+```js
+const maxYear = new Date().getUTCFullYear() + 50;
+year = maxYear - ((maxYear - Number(year)) % 100);
+```
+
+An existing test expected the wrong century, so I had to change that expectation. The older parser in the same package already gave the right answer, which made the change easier to justify.
+
+## Testing every day for 100 years
+
+There are only 36,525 days between 1977 and 2076, so I checked them all. Before the fix, 6,000 parsed correctly. After it, all 36,525 did.
+
+I also pointed the real S3 client at a small local server that returned this date format, to confirm that the bug was visible to a user and not only in a unit test.
+
+## What I took away
+
+- When a regex works for most inputs, list the inputs it should accept and try every one.
+- If the input space is small, test all of it.
+- Code that depends on today's date needs a fixed clock in its tests.
+- I have not seen an AWS service send this format, and I said so in the issue. Being clear about impact helps maintainers decide.
+
+The [issue](https://github.com/smithy-lang/smithy-typescript/issues/2455) and the [pull request](https://github.com/smithy-lang/smithy-typescript/pull/2456) are public. The pull request is still open as I write this.

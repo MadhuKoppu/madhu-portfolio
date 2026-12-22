@@ -1,0 +1,48 @@
+---
+title: "The build was green, but the integration tests never ran"
+date: "2026-12-21"
+summary: "Maven reported 35 passing tests while every integration test in the project was silently skipped. Why it happens and how to catch it."
+tags: ["Java", "Maven", "Testing", "Spring Boot"]
+repo: "gatekeeper-mcp"
+linkedinUrl: ""
+draft: false
+---
+
+My build said 35 tests passed. Everything was green. The tests that mattered most had never run.
+
+## What happened
+
+I had named my integration tests with the usual `IT` suffix, such as `RestartExactlyOnceIT`. Maven's Surefire plugin runs unit tests, and by default it looks for names like `*Test`. It does not pick up `*IT` classes, and it does not warn you about them either.
+
+Those skipped tests were the ones proving that an approved change runs exactly once, that a restart loses nothing, and that the audit log cannot be edited.
+
+## The fix
+
+Integration tests belong to a different plugin, Failsafe:
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-failsafe-plugin</artifactId>
+  <executions>
+    <execution>
+      <goals>
+        <goal>integration-test</goal>
+        <goal>verify</goal>
+      </goals>
+    </execution>
+  </executions>
+</plugin>
+```
+
+Then run `./mvnw verify` instead of `./mvnw test`, because Failsafe runs in a later phase. The project now has 65 tests: 35 unit and 30 integration.
+
+## A second surprise once they ran
+
+The restart test connected to `localhost:5432` instead of its embedded database. I had passed the database URL through `SpringApplicationBuilder.properties(...)`, which sets **default** properties. Those have the lowest priority, so `application.yml` won. Passing the values as command-line arguments fixed it, because those rank above the config file.
+
+## What I took away
+
+- Check the number of tests, not only the color.
+- After adding a test, make it fail once on purpose. If the build stays green, it is not running.
+- "Default" properties really are only defaults.

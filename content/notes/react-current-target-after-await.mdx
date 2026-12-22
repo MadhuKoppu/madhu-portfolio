@@ -1,0 +1,56 @@
+---
+title: "My contact form worked and still showed an error"
+date: "2026-12-21"
+summary: "Messages were arriving, but visitors saw a failure. The cause was reading event.currentTarget after an await in a React handler."
+tags: ["React", "TypeScript", "Debugging", "Testing"]
+repo: "madhu-portfolio"
+linkedinUrl: ""
+draft: false
+---
+
+I sent myself a test message through the contact form on this site. The email arrived. The page said it could not send my message.
+
+That is worse than a form that simply fails, because a visitor would try again, or give up and think I never got it.
+
+## The cause
+
+The handler looked roughly like this:
+
+```tsx
+async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  try {
+    await sendMessage(new FormData(event.currentTarget));
+    event.currentTarget.reset(); // currentTarget is null here
+    showSuccess();
+  } catch {
+    showError();
+  }
+}
+```
+
+`event.currentTarget` is only set while the event is being handled. Once the function reaches `await`, the handler has returned as far as the browser and React are concerned, and `currentTarget` becomes `null`.
+
+So the message was sent, `null.reset()` threw an error, and my own `catch` block reported it as a failed send.
+
+## The fix
+
+Keep a reference to the form before waiting:
+
+```tsx
+const form = event.currentTarget;
+await sendMessage(new FormData(form));
+form.reset();
+```
+
+## Why TypeScript did not help
+
+The type says `currentTarget` is always a form element. That is true when the handler starts and false after the `await`. Types describe the shape of a value, not when it is available.
+
+I added two component tests: one where sending succeeds and one where it is rejected. The success test fails on the old code.
+
+## What I took away
+
+- Read everything you need from an event before the first `await`.
+- Keep `try` blocks small. Mine covered both the request and the cleanup, so a cleanup bug looked like a network failure.
+- Test the success path too. It was the broken one.

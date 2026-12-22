@@ -2,12 +2,11 @@
 title: "Building a portfolio assistant that doesn't make things up"
 date: "2026-12-12"
 summary: "How I built MedhAI, the chat assistant on this site: local retrieval first, optional LLMs second, sources on every answer, and a graceful fallback when a provider fails."
-tags: ["RAG","LLM","Next.js","TypeScript","AI engineering"]
+tags: ["RAG", "LLM", "Next.js", "TypeScript", "AI engineering"]
 repo: "madhu-portfolio"
 linkedinUrl: ""
 draft: false
 ---
-
 
 Most portfolio chatbots are a thin wrapper around an LLM with a long prompt. They sound confident, and they will happily invent a job I never had. For a site that recruiters read, that is worse than having no chatbot at all.
 
@@ -31,7 +30,7 @@ Free-tier APIs fail. Each provider call has an 8-second timeout, and any error o
 
 ## Show the receipts
 
-Every reply shows where it came from: source chips like *from: Experience* or *from: a repository README*. If nothing relevant was found, MedhAI says so instead of guessing.
+Every reply shows where it came from: source chips like _from: Experience_ or _from: a repository README_. If nothing relevant was found, MedhAI says so instead of guessing.
 
 ## Learn from the gaps
 
@@ -44,3 +43,9 @@ Questions MedhAI couldn't answer are logged anonymously, with only the question 
 - Showing sources builds more trust than a better-sounding answer.
 
 Try it yourself: open **Ask MedhAI** at the bottom right of any page.
+
+## Related notes
+
+- [Making an LLM call safe to repeat](/notes/idempotent-llm-calls): the same fallback idea in a Java order pipeline.
+- [Approve the plan, not the intent](/notes/approve-the-plan-not-the-intent): what changes when the AI can act, not only answer.
+- [Counting visitors without cookies](/notes/cookieless-analytics-redis): how I measure this site without tracking people.

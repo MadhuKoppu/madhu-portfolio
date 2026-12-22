@@ -1,0 +1,50 @@
+---
+title: "Why 1.1 hours became an invalid duration in AWS CDK"
+date: "2026-12-21"
+summary: "Duration.hours(1.1) rendered as PT1H6M4.656612873077393e-13S, which CDK's own parser rejects. How a tiny floating-point error reached CloudFormation templates, and the fix I proposed."
+tags: ["AWS CDK", "TypeScript", "Open source", "Floating point"]
+repo: ""
+linkedinUrl: ""
+draft: false
+---
+
+`Duration.hours(1.1)` should be one hour and six minutes. In AWS CDK, turning it into an ISO 8601 string gave me this:
+
+```ts
+Duration.hours(1.1).toIsoString(); // PT1H6M4.656612873077393e-13S
+Duration.minutes(4.1).toIsoString(); // PT4M5.999999999999971S
+```
+
+Neither is a valid ISO 8601 duration, and CDK's own `Duration.parse()` rejects both.
+
+## Where the error comes from
+
+CDK converts the amount to milliseconds first. In floating point, 1.1 hours is `3960000.0000000005` ms. The code then subtracts whole hours and whole minutes, and what remains is not zero. It is a tiny leftover, and that leftover gets printed as seconds.
+
+The problem was not rare. I checked every one-decimal amount from 0.1 to 10.0 (skipping whole numbers) in seconds, minutes, hours and days. 40 out of 360 gave a string that could not be parsed back.
+
+It also reached real output. An Auto Scaling group with a pause time of 4.1 minutes synthesized to `"PauseTime": "PT4M5.999999999999971S"`.
+
+## The fix
+
+Round to whole microseconds before splitting the value into days, hours, minutes and seconds, and again after each subtraction:
+
+```ts
+function roundToMicros(millis: number): number {
+  return Math.round(millis * 1000) / 1000;
+}
+```
+
+Why microseconds and not milliseconds? CDK already prints sub-millisecond values, such as `3.6 millis`, and I did not want to change existing output. A microsecond is far larger than the conversion error and far smaller than any duration a template needs.
+
+## The test I liked most
+
+Checking a few known values is useful, but the stronger test is a round trip: for every one-decimal amount in each unit, format it, parse it back, and compare. It states the real rule, which is that CDK should be able to read what CDK writes.
+
+## What I took away
+
+- Rounding at the end is not enough when you subtract in steps. Each step can bring the error back.
+- When a library has both a formatter and a parser, test them against each other.
+- Choose the rounding precision by asking what it would change for people who are not hitting the bug.
+
+The [issue](https://github.com/aws/aws-cdk/issues/40219) and the [pull request](https://github.com/aws/aws-cdk/pull/40220) have the details. The pull request is still open as I write this.

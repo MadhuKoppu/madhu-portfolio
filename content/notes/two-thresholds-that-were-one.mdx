@@ -1,0 +1,44 @@
+---
+title: "Two safety thresholds that turned out to be one"
+date: "2026-12-21"
+summary: "I tuned a risk threshold and a confidence threshold separately, then noticed that one of them never changed the outcome. A short lesson in checking how settings interact."
+tags: ["AI engineering", "Decision models", "Java", "Testing"]
+repo: "gatekeeper-mcp"
+linkedinUrl: ""
+draft: false
+---
+
+In gatekeeper-mcp, a small model scores how risky an infrastructure change is. I gave the system two settings:
+
+- **Risk:** a score of 0.40 or higher goes to a human.
+- **Confidence:** anything under 0.70 goes to a human.
+
+I spent a while thinking about whether 0.40 was right. It turned out not to matter.
+
+## The arithmetic
+
+The model answers a yes/no question with a probability `p`. I calculate confidence from the same number:
+
+```text
+confidence = |p - 0.5| × 2
+```
+
+A coin flip gives 0. A certain answer gives 1. For confidence to reach 0.70, `p` has to be 0.15 or lower, or 0.85 or higher.
+
+So every score between 0.15 and 0.85 already goes to a human for low confidence. My risk threshold sat inside that range. Moving it from 0.40 to 0.70 would send exactly the same requests to a human. Only the reason shown on the screen would change.
+
+Two settings looked like more control. Both came from one number, so together they made one decision.
+
+## Why confidence still matters
+
+One request scored 0.55. That sounds like a moderate risk. Its confidence was 0.10, which means the model was close to guessing. Showing both numbers makes that clear to the person approving, even though one threshold does the routing.
+
+## What I would do differently
+
+I picked both values by reasoning about the cost of mistakes. Next time I would collect real Terraform plans, label them, run the model over them, and choose the threshold from the results.
+
+## What I took away
+
+- If two settings come from the same input, work out whether both can change the result.
+- Try the extreme values of a setting. If nothing changes, it is not really a setting.
+- A score without its certainty is easy to misread.

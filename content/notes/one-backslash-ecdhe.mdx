@@ -1,0 +1,46 @@
+---
+title: "One missing backslash hid ECDHE from my crypto scanner"
+date: "2026-12-21"
+summary: "A regex built from a JavaScript string lost its escape and only matched at the end of a line, so my scanner missed common cipher suites. A small bug with a useful lesson about scanners."
+tags: ["JavaScript", "Regex", "Security", "Testing"]
+repo: "qready-scanner"
+linkedinUrl: ""
+draft: false
+---
+
+Q-Ready scans code and configuration for cryptography that needs replacing before quantum computers become a threat. One rule looks for ECDH key exchange. It missed this line:
+
+```text
+ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256;
+```
+
+That is one of the most common places ECDHE appears.
+
+## The cause
+
+The rules are written as strings and turned into regular expressions later. The pattern was meant to say "ECDH or ECDHE, not followed by a dot":
+
+```js
+"ECDHE?(?!\.)"; // what I wrote
+"ECDHE?(?!\\.)"; // what I needed
+```
+
+In a JavaScript string, `\.` is just `.`, and there is no warning. The regex engine received `(?!.)`, which means "not followed by **any character**". So the rule matched only when ECDH was the last thing on the line.
+
+One missing backslash changed the meaning completely, and the pattern was still valid.
+
+## Why my tests missed it
+
+A scanner that finds nothing looks the same as a scanner with nothing to find. The new tests use lines from real situations: a cipher suite in a server config, a mention in the middle of a sentence, and a function call.
+
+## Fixing the facts as well
+
+In the same change I went back over the explanations attached to each finding. For example, AES-128 is still approved by NIST. It is flagged as low priority because the NSA's CNSA 2.0 guidance asks for AES-256. A security tool that overstates a risk loses trust as quickly as one that misses it.
+
+I also added a section to the README on what the tool cannot do: it matches patterns line by line, so it misses library defaults and compiled code.
+
+## What I took away
+
+- Escape twice when a regex starts as a string, or use a regex literal.
+- Test a scanner with realistic lines, not only the bare keyword.
+- For a detection tool, a silent miss is worse than a noisy error.

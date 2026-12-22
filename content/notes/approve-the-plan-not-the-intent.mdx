@@ -1,0 +1,49 @@
+---
+title: "Approve the plan, not the intent"
+date: "2026-12-21"
+summary: "What I learned building gatekeeper-mcp, a server that lets an AI agent change Oracle Cloud resources only through rules, a risk model and a human who approves the exact plan that will run."
+tags: ["MCP", "Spring AI", "Java", "Terraform", "Security"]
+repo: "gatekeeper-mcp"
+linkedinUrl: ""
+draft: false
+---
+
+Giving an AI agent the ability to run `terraform apply` is useful and dangerous for the same reason. It reads text it does not control, so it can be misled, and it can simply be wrong.
+
+I built gatekeeper-mcp to answer one question: how much should an agent be allowed to change, and who decides?
+
+## Three layers, in a deliberate order
+
+1. **Rules.** Fixed checks that cannot be argued with. Deleting a boot volume or going over my resource limit is denied, and the model is never asked.
+2. **A model.** A small local model answers yes/no questions about the change and returns probabilities.
+3. **A human.** Anything risky or uncertain waits on an approval page.
+
+Each layer can only make the outcome stricter. The model cannot overturn a denial, and if it is down, the request goes to a human.
+
+## Why "approve everything" is the wrong default
+
+My first instinct was that a human should approve every change. It feels safest. In practice, after the tenth harmless request, people click Approve without reading. Approvals have to be rare enough to stay meaningful.
+
+## Approve the exact thing that will run
+
+"Resize the VM" is an intent. A Terraform plan is what actually happens. So the approval is tied to the plan's SHA-256 hash. The plan is stored, and hashed again right before it is applied. If anything changed, it does not run.
+
+The cost is that even a small edit needs a new plan and a new approval. I accept that, because "what you approved is what runs" is the whole point.
+
+## After a crash, look before you retry
+
+If the server dies in the middle of an apply, you do not know how far it got. Running it again could do the work twice. On restart, the server checks the real state of the instance where it can. Otherwise it marks the action as interrupted and asks for a fresh plan.
+
+## The agent never holds the approval key
+
+If one credential can both request and approve, a single injected sentence could make the human step meaningless. The approval page uses a separate credential that the agent never receives.
+
+## What the real run showed
+
+I ran it against my own Oracle Cloud account, using an offline stand-in for the risk model. A plan for 3 OCPUs was denied by a rule in 852 ms. A plan that opened SSH to the internet went to me, and I rejected it.
+
+The surprise was the account limit: 41 OCPUs per availability domain, far above the 2 in my configured free limit. Oracle would not have stopped the agent from creating paid resources. My rule did.
+
+## What I took away
+
+Guarantees should come from structure, not from the model. Database constraints, separate credentials and cloud permissions still hold when the model is wrong.
