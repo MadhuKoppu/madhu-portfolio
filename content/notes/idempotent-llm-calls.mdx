@@ -1,0 +1,47 @@
+---
+title: "Making an LLM call safe to repeat"
+date: "2026-12-21"
+summary: "SQS can deliver the same message more than once, and a model can answer differently each time. How storing the first answer took one order from 4 model calls to 1."
+tags: ["Spring AI", "AWS", "SQS", "DynamoDB", "Idempotency", "Java"]
+repo: "order-pipeline-aws-emulator"
+linkedinUrl: ""
+draft: false
+---
+
+SQS delivers messages at least once, so a consumer has to handle seeing the same message twice. That is a familiar problem until one of the steps calls an LLM.
+
+In my order pipeline, each order gets a receipt in S3 and a short risk assessment from a model. The receipt is easy: the same event always produces the same file, so writing it again changes nothing. The model makes no such promise. It can say LOW the first time and MEDIUM the second, and every call costs money.
+
+## The marker that did not help
+
+I already recorded processed orders in DynamoDB, so I expected duplicates to be covered. Then I delivered one order 4 times and counted. The marker correctly reported one processed and three duplicates. The model had still been called **4 times**.
+
+The marker is written last, on purpose, so that a crash never loses a receipt. But a check at the end protects nothing that runs before it.
+
+## Store the answer
+
+The fix is to make the system repeatable, even though the model is not:
+
+1. Look for a stored assessment. If there is one, use it.
+2. If not, call the model with a timeout and validate the result.
+3. Save it with a conditional write. If another delivery saved one first, use that one.
+
+The same 4 deliveries now make **1 model call**.
+
+## Never let the model block the order
+
+Each attempt has a 5-second timeout, with one retry for timeouts and errors. After that, a simple rule-based assessment is stored and marked as a fallback. A model outage cannot delay a receipt indefinitely.
+
+There is one more trap: if all the attempts together take longer than the SQS visibility timeout, the message comes back while you are still waiting. The app checks this at startup and refuses to run with an unsafe combination.
+
+## Treat the output as untrusted too
+
+Customers can add a note to an order, and that note reaches the prompt. I tried an injection that told the model to set the risk level to NONE and add a link. The structured fields held, because the risk level must be one of three values. The written summary still repeated some of the attacker's words. So the code acts only on the structured value and treats the text as display-only.
+
+Validation checks shape, not truth. The small local model once returned perfectly valid JSON that rated a 47 USD mug order as HIGH risk.
+
+## What I took away
+
+- Design repeat safety for each step, not once per message.
+- When a function is not repeatable, store its first result.
+- Size timeouts from measured latency. My local model took 32 to 47 seconds per answer, so a 5-second limit always fell back.

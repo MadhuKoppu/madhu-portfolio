@@ -1,0 +1,40 @@
+---
+title: "The sign-in button that did nothing"
+date: "2026-12-21"
+summary: "My GitHub sign-in worked in theory and did nothing in production. The causes: a Content Security Policy rule that also covers redirects, and a tab character hiding in an environment variable."
+tags: ["Next.js", "Security", "CSP", "OAuth", "Debugging"]
+repo: "madhu-portfolio"
+linkedinUrl: ""
+draft: false
+---
+
+This site has a private admin area behind GitHub sign-in. After deploying, I clicked **Sign in with GitHub** and nothing happened. There was no error on the page and no redirect.
+
+There were two separate problems, one behind the other.
+
+## Problem one: form-action also covers redirects
+
+The site sends a strict Content Security Policy, including this rule about where forms can be submitted:
+
+```text
+form-action 'self' https://formspree.io
+```
+
+The sign-in button submits a form to my own site, so `'self'` looked like enough. But my server answers that request by redirecting to `github.com`, and the browser can apply `form-action` to the redirect as well. GitHub was not on the list, so the browser stopped it.
+
+Adding `https://github.com` to the rule fixed it.
+
+## Problem two: a tab you cannot see
+
+Sign-in now worked, but the admin page returned a 404. That is intentional for anyone who is not me: the page does not reveal that it exists. This time it was turning me away.
+
+The site compares the signed-in GitHub name with an environment variable. The stored value began with a tab character, most likely from pasting it into the hosting dashboard. On screen it looked perfect.
+
+I corrected the value, and also changed the code to trim spaces, quotes and a leading `@` when it reads that setting. There are tests for each of those cases now.
+
+## What I took away
+
+- If a button does nothing, open the browser console first. CSP violations are reported there, not on the page.
+- When you write a CSP, follow the whole flow, including redirects to other sites.
+- Clean up configuration values when you read them. People paste them.
+- Hiding a page behind a 404 is good for security and hard to debug. Log the reason on the server.

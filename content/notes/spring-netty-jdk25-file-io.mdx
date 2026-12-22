@@ -1,0 +1,52 @@
+---
+title: "When a JDK upgrade breaks file I/O in Spring WebFlux"
+date: "2026-12-21"
+summary: "On Windows with JDK 25 and Netty 4.2, reading or writing files through Spring's DataBufferUtils fails. Why direct buffers get rejected, and the fallback I proposed to Spring Framework."
+tags: ["Java", "Spring", "WebFlux", "Netty", "Open source"]
+repo: ""
+linkedinUrl: ""
+draft: false
+---
+
+The same WebFlux code, on the same machine, works on JDK 21 and fails on JDK 25:
+
+```text
+java.lang.UnsupportedOperationException:
+  ByteBuffer derived from closeable shared sessions not supported
+```
+
+It needs three things together: Windows, JDK 25 and Netty 4.2. With all three, saving a request body to a file returned a 500, and so did serving a file through a response decorator. `WebClient` file uploads failed too.
+
+## What is going on
+
+Netty 4.2 can allocate its buffers from a shared memory `Arena`. That kind of memory can be closed by another thread. On Windows, JDK 25's asynchronous file channel refuses such buffers, because the memory could disappear while the operating system is still using it.
+
+Each part is defensible on its own. The combination fails, and the application developer is the one who sees it.
+
+The JDK change is only in JDK 26, while JDK 25 is the long-term support release that many teams will stay on. Netty decided against a workaround. That leaves JVM flags, which you only learn about after hitting the error.
+
+## The fallback
+
+My proposal for Spring's `DataBufferUtils`: if the channel rejects a direct buffer with `UnsupportedOperationException`, try the same operation again with a heap buffer, and keep using heap buffers for the rest of that transfer.
+
+The important question was whether a retry is safe. Repeating a write that already happened would corrupt a file. Here it is safe, because the JDK asks for the buffer's address **before** it starts the I/O. When the exception is thrown, nothing has been read or written.
+
+## What I decided against
+
+- **Checking for Windows, the JDK version or Netty.** The code reacts to the rejection itself, so nothing changes where direct buffers work.
+- **Always using heap buffers.** That would add a copy for everyone to help one setup.
+- **Switching to a blocking channel.** That would change the threading model.
+
+The cost is one extra copy per buffer, only where it would otherwise fail.
+
+## Testing it on any machine
+
+A test that only fails on Windows with JDK 25 is easy to lose. The new tests use a file channel that rejects direct buffers the same way, so the fallback is covered on every platform. I then ran the existing suite on Windows with JDK 25, where all 413 tests in that class pass with the change.
+
+## What I took away
+
+- Before adding a retry, prove that the first attempt had no effect.
+- Detect the failure, not the environment.
+- Turn a platform-specific bug into a test that runs anywhere.
+
+The [pull request](https://github.com/spring-projects/spring-framework/pull/37926) is open, and the maintainers may prefer a different approach.
