@@ -5,12 +5,14 @@ import { EducationCards } from "@/components/education-cards";
 import { ExperienceTimeline } from "@/components/experience-timeline";
 import { HighlightsStrip } from "@/components/highlights-strip";
 import { Card } from "@/components/ui/card";
+import { pageMetadata } from "@/lib/metadata";
 import { profile } from "@/lib/profile";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
   description: `Experience, skills, and education for ${profile.name}.`,
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

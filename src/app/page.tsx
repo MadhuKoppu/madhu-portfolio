@@ -7,6 +7,7 @@ import {
   Boxes,
   GitCommitHorizontal,
   MapPin,
+  NotebookPen,
   Sparkles,
 } from "lucide-react";
 import { EducationCards } from "@/components/education-cards";
@@ -20,6 +21,7 @@ import { domains } from "@/lib/profile-derived";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/metadata";
 import { profile } from "@/lib/profile";
 import {
   getRepositories,
@@ -30,14 +32,16 @@ import {
 } from "@/lib/github";
 import { RelativeTime } from "@/components/relative-time";
 import { isFilled } from "@/lib/content";
+import { getNotes } from "@/lib/notes";
 
-export const metadata: Metadata = {
-  title: "Home",
-  description: profile.positioningLine,
-};
+export const metadata: Metadata = pageMetadata({
+  description: profile.summary,
+  path: "/",
+});
 
 export default async function HomePage() {
-  const repositories = await getRepositories();
+  const [repositories, notes] = await Promise.all([getRepositories(), getNotes()]);
+  const latestNote = notes[0];
   const featured = profile.featuredRepos
     .map((name) =>
       repositories.find(
@@ -63,7 +67,7 @@ export default async function HomePage() {
       }),
     ),
     latestRepository
-      ? getRepositoryFile(latestRepository, "README.md")
+      ? getRepositoryFile(latestRepository, "README.md").catch(() => null)
       : Promise.resolve(null),
   ]);
   const languageCounts = new Map<string, number>();
@@ -214,6 +218,21 @@ export default async function HomePage() {
             Ask MedhAI how <ArrowUpRight aria-hidden="true" size={16} />
           </Link>
         </Card>
+        {latestNote && (
+          <Card className="bento-card reveal">
+            <p className="eyebrow">
+              <NotebookPen aria-hidden="true" size={15} /> Latest note
+            </p>
+            <h3>
+              <Link href={`/notes/${encodeURIComponent(latestNote.slug)}`}>
+                {latestNote.title}
+              </Link>
+            </h3>
+            <Link className="text-link" href="/notes">
+              All {notes.length} notes <ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
+          </Card>
+        )}
       </section>
 
       <section aria-labelledby="now-heading" className="section rm-hide">

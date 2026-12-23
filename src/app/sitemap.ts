@@ -16,10 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/chat",
     "/recruiter",
     "/notes",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-  }));
+  ].map((route) => ({ url: `${baseUrl}${route}` }));
   const [repositories, notes] = await Promise.all([getRepositories(), getNotes()]);
   const projectRoutes = repositories.map((repository) => ({
     url: `${baseUrl}/projects/${encodeURIComponent(repository.name)}`,
@@ -43,9 +40,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((route) => route !== null);
   const noteRoutes = notes.map((note) => ({
     url: `${baseUrl}/notes/${encodeURIComponent(note.slug)}`,
-    lastModified: Number.isNaN(Date.parse(note.date))
-      ? new Date()
-      : new Date(note.date),
+    ...(Number.isNaN(Date.parse(note.date))
+      ? {}
+      : { lastModified: new Date(note.date) }),
   }));
   return [...staticRoutes, ...projectRoutes, ...workRoutes, ...noteRoutes];
 }

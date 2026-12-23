@@ -5,6 +5,7 @@ test("home page renders and meets the automated accessibility baseline", async (
   page,
 }) => {
   await page.goto("/");
+  await expect(page).toHaveTitle(/^Madhu Koppu — /);
   await expect(page.getByRole("heading", { name: /hi, i’m madhu/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /chat with medhai/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /view work/i })).toBeVisible();
@@ -84,4 +85,49 @@ test("recruiter mode, light theme and the experience timeline stay accessible", 
   await expect(
     page.getByRole("complementary", { name: "Recruiter summary" }),
   ).toBeHidden();
+});
+
+for (const path of [
+  "/projects",
+  "/projects/gatekeeper-mcp",
+  "/work",
+  "/work/medhai",
+  "/notes",
+  "/notes/idempotent-llm-calls",
+  "/architecture",
+  "/recruiter",
+]) {
+  test(`${path} is accessible and fits a phone screen`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`${path}$`),
+    );
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    // Heading order inside live READMEs is decided by those repositories.
+    const accessibility = await new AxeBuilder({ page })
+      .disableRules("heading-order")
+      .analyze();
+    expect(accessibility.violations).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+}
+
+test("chat declines a question it has no verified fact for", async ({ request }) => {
+  const response = await request.post("/api/chat", {
+    data: { question: "What is the capital of France?" },
+  });
+  const tokens = [...(await response.text()).matchAll(/"token":"([^"]*)"/g)];
+  expect(tokens.map((match) => match[1]).join("")).toContain(
+    "don’t have verified information",
+  );
 });

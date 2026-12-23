@@ -2,14 +2,10 @@
 
 A phone-first portfolio for Java full-stack engineering and applied AI. Public
 profile facts live in `content/profile.json`, a Zod-validated JSON document; live project details come
-from GitHub; and MedhAI answers only from retrieved profile and repository
-facts.
+from GitHub; and MedhAI answers only from retrieved profile, repository and
+note facts.
 
-## Screenshots
-
-<!-- Screenshot placeholder: home page, desktop -->
-<!-- Screenshot placeholder: home page, mobile -->
-<!-- Screenshot placeholder: projects and MedhAI -->
+**Live site:** [madhukoppu.dev](https://madhukoppu.dev)
 
 ## Features
 
@@ -20,7 +16,8 @@ facts.
 - Live, hourly-revalidated GitHub repositories with filters, language
   breakdowns, stars, recent updates, activity sparklines, README rendering,
   architecture docs, ADRs, learnings, and recent commits.
-- MedhAI uses local MiniSearch retrieval by default. Optional Gemini and Groq
+- MedhAI uses local MiniSearch retrieval by default and says so when it has no
+  verified fact for a question. Optional Gemini and Groq
   adapters use the same retrieved context and fall back to local answers after
   errors or an 8-second timeout.
 - Private GitHub-OAuth admin for editing profile JSON and MDX notes. Saves are
@@ -34,9 +31,10 @@ facts.
   Control are honoured (see ADR 0006).
 - Contact form sends JSON to Formspree with client-side Zod validation and a
   honeypot. The public résumé PDF has its phone number redacted.
-- Dynamic Open Graph images, sitemap, robots, Person JSON-LD, security headers,
+- Canonical URLs, per-page Open Graph images, sitemap, robots, RSS, Person and
+  BlogPosting JSON-LD, security headers,
   Vercel Web Analytics (optional), and `/api/health`.
-- Unit tests with Vitest, four Playwright smoke tests including axe-core, CI,
+- Unit tests with Vitest, Playwright smoke tests including axe-core and phone-width overflow checks, CI,
   and Lighthouse CI budgets of 60+ for performance and 95+ for accessibility,
   best practices, and SEO across the audited routes.
 
@@ -155,8 +153,9 @@ Redeploy after changing Vercel environment variables.
 
 ## MedhAI
 
-The local adapter searches the profile and hourly-cached GitHub repository
-summaries, then returns friendly answers with source chips. Input is limited to
+The local adapter searches the profile, published notes and hourly-cached GitHub
+repository summaries, then returns friendly answers with source chips. A question
+is declined unless most of its meaningful words match a known fact. Input is limited to
 500 characters and requests are token-bucket limited per IP; IPs are not
 written to logs or Redis. To use a free LLM, add either `GEMINI_API_KEY` or
 `GROQ_API_KEY`. Retrieved facts are passed as context, and provider errors,
@@ -174,14 +173,12 @@ npm run build
 
 GitHub Actions runs lint, typecheck, unit tests, Playwright/axe, and a production
 build on every pull request. Lighthouse CI audits the public pages and enforces
-minimum scores of 95 in Performance, Accessibility, Best Practices, and SEO.
+minimum scores of 60 in Performance and 95 in Accessibility, Best Practices, and
+SEO.
 The workflow writes its latest measured scores to `public/lighthouse.json` as
 an artifact; the footer displays committed scores when available.
 
 ## Content gaps to confirm
 
-- Cal.com booking URL (`links.booking`)
-- Availability/status for the “Open to roles” badge
 - Work authorization wording for recruiter mode
-- Any case-study-specific overrides (tagline, cover image, problem, results)
-- First learning note; the seeded MDX example is intentionally a draft
+- Optional case-study overrides (cover image, problem, results)

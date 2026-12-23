@@ -16,12 +16,27 @@ describe("repository markdown helpers", () => {
     expect(extractMarkdownSection("# Intro\nText", "Results")).toBeNull();
   });
 
+  it("keeps subsections, ignores # inside code and tolerates emoji headings", () => {
+    const markdown =
+      "## 🔄 How it works\nIntro\n```sh\n# a comment\n```\n### Detail\nMore\n## Next\nNo";
+    expect(extractMarkdownSection(markdown, "How it works")).toBe(
+      "Intro\n```sh\n# a comment\n```\n### Detail\nMore",
+    );
+  });
+
+  it("uses the first available heading from a list", () => {
+    const markdown = "## Why I built it\nBecause.\n## Results\nGood.";
+    expect(extractMarkdownSection(markdown, ["Problem", "Why I built it"])).toBe(
+      "Because.",
+    );
+  });
+
   it("summarizes only the documented learning section", () => {
     expect(
       summarizeLearning(
         "# Notes\nNot a learning.\n\n## What I learned\n- One fact\n- Another fact\n",
       ),
-    ).toBe("- One fact - Another fact");
+    ).toBe("One fact Another fact");
     expect(summarizeLearning("# Notes\nNo learning section.")).toBeNull();
   });
 });
@@ -48,6 +63,16 @@ describe("optional repository data", () => {
       await expect(getRepositoryActivity(repository)).resolves.toEqual([]);
     },
   );
+
+  it("retries a dropped connection", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValue(new Response(JSON.stringify([{ total: 3 }]), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(getRepositoryActivity(repository)).resolves.toEqual([3]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 
   it("still parses real weekly activity", async () => {
     vi.stubGlobal(

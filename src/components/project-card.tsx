@@ -4,16 +4,7 @@ import { Card } from "@/components/ui/card";
 import { ProjectOpenLink } from "@/components/project-open-link";
 import { RelativeTime } from "@/components/relative-time";
 import type { GitHubRepository } from "@/lib/github";
-
-const languageColors: Record<string, string> = {
-  Java: "#b07219",
-  TypeScript: "#3178c6",
-  JavaScript: "#f1e05a",
-  Python: "#3572a5",
-  HTML: "#e34c26",
-  CSS: "#663399",
-  Go: "#00add8",
-};
+import { languageColor } from "@/lib/language-colors";
 
 function createSparkline(values: number[], id: string) {
   if (!values.length) return null;
@@ -53,10 +44,12 @@ export function ProjectCard({
   repository,
   languages,
   activity,
+  headingLevel: Heading = "h3",
 }: {
   repository: GitHubRepository;
   languages?: Record<string, number>;
   activity?: number[];
+  headingLevel?: "h2" | "h3";
 }) {
   const totalBytes = Object.values(languages ?? {}).reduce(
     (total, bytes) => total + bytes,
@@ -71,11 +64,11 @@ export function ProjectCard({
     <Card className="project-card reveal">
       <div className="project-card-body">
         <div className="section-heading">
-          <h3>
+          <Heading>
             <ProjectOpenLink href={projectHref} project={repository.name}>
               {repository.name}
             </ProjectOpenLink>
-          </h3>
+          </Heading>
           <ProjectOpenLink
             aria-label={`Open ${repository.name} project details`}
             href={projectHref}
@@ -106,7 +99,7 @@ export function ProjectCard({
                 className="language-segment"
                 key={language}
                 style={{
-                  backgroundColor: languageColors[language] ?? "var(--accent)",
+                  backgroundColor: languageColor(language),
                   width: `${(bytes / totalBytes) * 100}%`,
                 }}
               />

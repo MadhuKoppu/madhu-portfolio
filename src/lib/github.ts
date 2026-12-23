@@ -37,6 +37,11 @@ const commitSchema = z.object({
   }),
 });
 
+/** The `username/username` repository only holds the GitHub profile README. */
+function isProfileReadmeRepository(name: string) {
+  return name.toLowerCase() === env.NEXT_PUBLIC_GITHUB_USERNAME.toLowerCase();
+}
+
 function apiHeaders(accept = "application/vnd.github+json") {
   return {
     Accept: accept,
@@ -68,10 +73,13 @@ function logSoftFailure(what: string, repository: GitHubRepository, error: unkno
 }
 
 async function githubFetch(url: string, accept?: string): Promise<Response> {
-  return fetch(url, {
-    headers: apiHeaders(accept),
-    next: { revalidate: CACHE_SECONDS },
-  });
+  const request = () =>
+    fetch(url, {
+      headers: apiHeaders(accept),
+      next: { revalidate: CACHE_SECONDS },
+    });
+  // One dropped connection should not fail a whole build.
+  return request().catch(request).catch(request);
 }
 
 export async function getRepositories(): Promise<GitHubRepository[]> {
@@ -94,6 +102,7 @@ export async function getRepositories(): Promise<GitHubRepository[]> {
         !repository.private &&
         !repository.fork &&
         repository.size > 0 &&
+        !isProfileReadmeRepository(repository.name) &&
         !hidden.has(repository.name.toLowerCase()),
     )
     .sort((left, right) => {
@@ -113,7 +122,7 @@ export async function getRepositories(): Promise<GitHubRepository[]> {
 }
 
 export async function getRepository(name: string): Promise<GitHubRepository | null> {
-  if (!/^[\w.-]+$/.test(name)) return null;
+  if (!/^[\w.-]+$/.test(name) || isProfileReadmeRepository(name)) return null;
 
   const response = await githubFetch(
     `${GITHUB_API}/repos/${env.NEXT_PUBLIC_GITHUB_USERNAME}/${encodeURIComponent(name)}`,
@@ -233,34 +242,72 @@ export async function getRepositoryAdrs(repository: GitHubRepository) {
   );
 }
 
+/** Lower-case heading text without emoji or punctuation, for tolerant matching. */
+function normalizeHeading(text: string) {
+  return text
+    .replace(/[^\p{L}\p{N}\s'-]/gu, "")
+    .trim()
+    .toLowerCase();
+}
+
+function findHeadings(lines: string[]) {
+  const headings: { line: number; level: number; text: string }[] = [];
+  let fence: string | null = null;
+  lines.forEach((line, index) => {
+    const marker = /^\s*(```|~~~)/.exec(line)?.[1];
+    if (marker) {
+      if (!fence) fence = marker;
+      else if (fence === marker) fence = null;
+      return;
+    }
+    const match = fence ? null : /^(#{1,6})\s+(.*)$/.exec(line);
+    if (match) {
+      headings.push({
+        line: index,
+        level: match[1].length,
+        text: normalizeHeading(match[2]),
+      });
+    }
+  });
+  return headings;
+}
+
+/**
+ * Return the body of the first section whose heading matches, trying each
+ * candidate in order. Subsections are included; `#` inside code is ignored.
+ */
 export function extractMarkdownSection(
   markdown: string,
-  heading: string,
+  heading: string | string[],
 ): string | null {
   const lines = markdown.split(/\r?\n/);
-  const target = heading.trim().toLowerCase();
-  const start = lines.findIndex((line) => {
-    const text = line
-      .replace(/^#+\s*/, "")
-      .trim()
-      .toLowerCase();
-    return /^#{1,6}\s/.test(line) && text === target;
-  });
-  if (start < 0) return null;
-
-  let end = start + 1;
-  while (end < lines.length && !/^#{1,6}\s/.test(lines[end])) end += 1;
-  const section = lines
-    .slice(start + 1, end)
-    .join("\n")
-    .trim();
-  return section || null;
+  const headings = findHeadings(lines);
+  for (const candidate of [heading].flat()) {
+    const target = normalizeHeading(candidate);
+    const start = headings.findIndex((item) => item.text === target);
+    if (start < 0) continue;
+    const end = headings
+      .slice(start + 1)
+      .find((item) => item.level <= headings[start].level);
+    const section = lines
+      .slice(headings[start].line + 1, end?.line)
+      .join("\n")
+      .replace(/\n\s*(-{3,}|\*{3,})\s*$/, "")
+      .trim();
+    if (section) return section;
+  }
+  return null;
 }
 
 export function summarizeLearning(markdown: string): string | null {
-  const section =
-    extractMarkdownSection(markdown, "What I learned") ??
-    extractMarkdownSection(markdown, "What I Learned");
+  const section = extractMarkdownSection(markdown, "What I learned");
   if (!section) return null;
-  return section.split(/\r?\n/).filter(Boolean).slice(0, 3).join(" ").slice(0, 280);
+  const text = section
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^\s*(?:[-*>]|\d+\.)\s+/gm, "")
+    .replace(/[*`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length <= 280) return text;
+  return `${text.slice(0, 280).replace(/\s+\S*$/, "")}…`;
 }

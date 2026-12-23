@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { ChatPanel } from "@/components/chat-panel";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Chat with MedhAI",
   description: "Ask grounded questions about Madhu Koppu’s experience and work.",
-};
+  path: "/chat",
+});
 
 type ChatPageProps = {
   searchParams: Promise<{ question?: string }>;

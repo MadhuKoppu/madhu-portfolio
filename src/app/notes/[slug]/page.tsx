@@ -8,7 +8,12 @@ import { notFound } from "next/navigation";
 import { ProjectCard } from "@/components/project-card";
 import { Badge } from "@/components/ui/badge";
 import { getRepository } from "@/lib/github";
-import { getNote } from "@/lib/notes";
+import { siteUrl } from "@/lib/env";
+import { formatDate } from "@/lib/format-date";
+import { pageMetadata } from "@/lib/metadata";
+import { getNote, getNotes } from "@/lib/notes";
+import { profile } from "@/lib/profile";
+import { createMarkdownComponents } from "@/components/markdown-components";
 
 type NotePageProps = { params: Promise<{ slug: string }> };
 
@@ -16,15 +21,12 @@ export async function generateMetadata({ params }: NotePageProps): Promise<Metad
   const { slug } = await params;
   const note = await getNote(decodeURIComponent(slug));
   if (!note) return { title: "Note not found" };
-  return {
+  return pageMetadata({
     title: note.title,
     description: note.summary,
-    openGraph: {
-      title: note.title,
-      description: note.summary,
-      images: [`/notes/${encodeURIComponent(slug)}/opengraph-image`],
-    },
-  };
+    path: `/notes/${encodeURIComponent(note.slug)}`,
+    publishedTime: note.date,
+  });
 }
 
 export default async function NotePage({ params }: NotePageProps) {
@@ -37,14 +39,37 @@ export default async function NotePage({ params }: NotePageProps) {
   const linkedinUrl = /^https:\/\/(www\.)?linkedin\.com\//i.test(note.linkedinUrl)
     ? note.linkedinUrl
     : null;
+  const notes = await getNotes();
+  const position = notes.findIndex((item) => item.slug === note.slug);
+  const newer = notes[position - 1];
+  const older = notes[position + 1];
+  const noteUrl = `${siteUrl}/notes/${encodeURIComponent(note.slug)}`;
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: note.title,
+    description: note.summary,
+    datePublished: note.date,
+    keywords: note.tags,
+    url: noteUrl,
+    mainEntityOfPage: noteUrl,
+    image: `${noteUrl}/opengraph-image`,
+    author: { "@type": "Person", name: profile.name, url: siteUrl },
+  };
 
   return (
     <article className="page-shell">
+      <script
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema).replace(/</g, "\\u003c"),
+        }}
+        type="application/ld+json"
+      />
       <Link className="text-link" href="/notes">
         <ArrowLeft aria-hidden="true" size={16} /> All notes
       </Link>
       <header className="page-heading">
-        <p className="eyebrow">Learning in public · {note.date}</p>
+        <p className="eyebrow">Learning in public · {formatDate(note.date)}</p>
         <h1>{note.title}</h1>
         <p className="hero-positioning">{note.summary}</p>
         <p className="project-meta">
@@ -59,6 +84,7 @@ export default async function NotePage({ params }: NotePageProps) {
       <div className="content-prose">
         <MDXRemote
           components={{
+            ...createMarkdownComponents(),
             a: ({ href, children, ...props }) => (
               <a href={href} rel="noopener noreferrer" {...props}>
                 {children}
@@ -93,6 +119,28 @@ export default async function NotePage({ params }: NotePageProps) {
             Discuss on LinkedIn <ArrowUpRight aria-hidden="true" size={16} />
           </a>
         </p>
+      )}
+      {(newer || older) && (
+        <nav aria-label="More notes" className="note-nav section">
+          {newer && (
+            <Link
+              className="glass-card"
+              href={`/notes/${encodeURIComponent(newer.slug)}`}
+            >
+              <span className="faint">Previous note</span>
+              {newer.title}
+            </Link>
+          )}
+          {older && (
+            <Link
+              className="glass-card"
+              href={`/notes/${encodeURIComponent(older.slug)}`}
+            >
+              <span className="faint">Next note</span>
+              {older.title}
+            </Link>
+          )}
+        </nav>
       )}
     </article>
   );

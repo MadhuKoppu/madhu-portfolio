@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { animate, useInView, useReducedMotion } from "framer-motion";
+import { useMounted } from "@/components/use-mounted";
 
 export function CountUp({
   value,
@@ -14,6 +15,7 @@ export function CountUp({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  const mounted = useMounted();
   const reduceMotion = useReducedMotion();
   const [current, setCurrent] = useState(0);
 
@@ -27,7 +29,8 @@ export function CountUp({
     return () => controls.stop();
   }, [inView, reduceMotion, value]);
 
-  const shown = reduceMotion ? value : current;
+  // The server cannot know the motion preference, so match its markup until mounted.
+  const shown = mounted && reduceMotion ? value : current;
 
   return (
     <>

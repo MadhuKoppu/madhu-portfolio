@@ -43,15 +43,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: profile.name,
-    title: `${profile.name} — ${profile.headline}`,
-    description: profile.positioningLine,
-    images: ["/opengraph-image"],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${profile.name} — ${profile.headline}`,
-    description: profile.positioningLine,
-    images: ["/opengraph-image"],
   },
   robots: { index: true, follow: true },
 };
@@ -72,10 +66,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       "@type": "PostalAddress",
       addressLocality: profile.location,
     },
-    worksFor: profile.experience.map((item) => ({
-      "@type": "Organization",
-      name: item.company,
-    })),
+    worksFor: profile.experience
+      .filter((item) => /^present$/i.test(item.endDate))
+      .map((item) => ({ "@type": "Organization", name: item.company })),
+    knowsAbout: profile.skills.flatMap((group) => group.items),
     alumniOf: profile.education.map((item) => ({
       "@type": "EducationalOrganization",
       name: item.institution,

@@ -4,13 +4,15 @@ import { ContactForm } from "@/components/contact-form";
 import { TrackedLink } from "@/components/tracked-link";
 import { Card } from "@/components/ui/card";
 import { env } from "@/lib/env";
+import { pageMetadata } from "@/lib/metadata";
 import { profile } from "@/lib/profile";
 import { isFilled } from "@/lib/content";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
-  description: `Contact ${profile.name}.`,
-};
+  description: `Contact ${profile.name} about a role, collaboration, or engineering problem.`,
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (
@@ -42,7 +44,7 @@ export default function ContactPage() {
         <ContactForm endpoint={env.NEXT_PUBLIC_FORMSPREE_ENDPOINT} />
       </Card>
       <p className="muted section">
-        Nashville, TN ·{" "}
+        {profile.location} ·{" "}
         <a
           className="text-link"
           href={profile.links.linkedin}

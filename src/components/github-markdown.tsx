@@ -1,23 +1,25 @@
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { MermaidDiagram } from "@/components/mermaid-diagram";
+import { createMarkdownComponents } from "@/components/markdown-components";
 import type { GitHubRepository } from "@/lib/github";
 
-function rawBaseUrl(repository: GitHubRepository, filePath: string) {
-  const directory = filePath.includes("/")
-    ? filePath.slice(0, filePath.lastIndexOf("/") + 1)
-    : "";
-  const encodedBranch = encodeURIComponent(repository.default_branch);
-  return `https://raw.githubusercontent.com/${repository.full_name}/${encodedBranch}/${directory}`;
-}
+/** Resolve repository-relative links to GitHub pages and images to raw files. */
+function createUrlTransform(repository: GitHubRepository, filePath: string) {
+  const directory = filePath.slice(0, filePath.lastIndexOf("/") + 1);
+  const location = `${repository.full_name}/`;
+  const branch = `${encodeURIComponent(repository.default_branch)}/${directory}`;
+  const rawBase = `https://raw.githubusercontent.com/${location}${branch}`;
+  const pageBase = `https://github.com/${location}blob/${branch}`;
 
-function createUrlTransform(baseUrl: string) {
-  return (value: string) => {
-    if (/^(?:https?:|mailto:|tel:|#|data:image\/)/i.test(value)) return value;
+  return (value: string, key: string) => {
+    if (/^(?:https?:|mailto:|tel:|data:image\/)/i.test(value)) return value;
     if (value.startsWith("//")) return `https:${value}`;
+    if (value.startsWith("#")) {
+      return `https://github.com/${location}blob/${encodeURIComponent(repository.default_branch)}/${filePath}${value}`;
+    }
     try {
-      return new URL(value, baseUrl).toString();
+      return new URL(value, key === "src" ? rawBase : pageBase).toString();
     } catch {
       return "";
     }
@@ -28,29 +30,20 @@ export function GitHubMarkdown({
   source,
   repository,
   filePath = "README.md",
+  headingShift = 2,
 }: {
   source: string;
   repository: GitHubRepository;
   filePath?: string;
+  headingShift?: number;
 }) {
   return (
     <div className="content-prose">
       <ReactMarkdown
-        components={{
-          code({ children, className, ...props }) {
-            if (className?.includes("language-mermaid")) {
-              return <MermaidDiagram chart={String(children).replace(/\n$/, "")} />;
-            }
-            return (
-              <code className={className} {...props}>
-                {children}
-              </code>
-            );
-          },
-        }}
+        components={createMarkdownComponents(headingShift)}
         rehypePlugins={[rehypeSanitize]}
         remarkPlugins={[remarkGfm]}
-        urlTransform={createUrlTransform(rawBaseUrl(repository, filePath))}
+        urlTransform={createUrlTransform(repository, filePath)}
       >
         {source}
       </ReactMarkdown>

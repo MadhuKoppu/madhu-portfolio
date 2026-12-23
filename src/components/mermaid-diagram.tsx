@@ -44,14 +44,14 @@ export function MermaidDiagram({ chart }: { chart: string }) {
       className="mermaid-details"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary>Show Mermaid diagram</summary>
+      <summary>Show diagram</summary>
       {error ? (
         <pre className="diagram-fallback">
           <code>{chart}</code>
         </pre>
       ) : (
         <div
-          aria-label="Mermaid diagram"
+          aria-label="Diagram"
           aria-busy={!svg}
           className="mermaid-frame"
           dangerouslySetInnerHTML={{ __html: svg }}
