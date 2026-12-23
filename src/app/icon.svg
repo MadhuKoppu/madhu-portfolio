@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#090d11"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
   <text
     x="50%"
     y="52%"
@@ -8,6 +14,6 @@
     font-family="Arial, Helvetica, sans-serif"
     font-size="27"
     font-weight="700"
-    fill="#b7f47b"
+    fill="#07060f"
   >MK</text>
 </svg>

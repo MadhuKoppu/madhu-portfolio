@@ -4,15 +4,17 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { TrackedLink } from "@/components/tracked-link";
+import { pageMetadata } from "@/lib/metadata";
 import { profile } from "@/lib/profile";
 import { isFilled } from "@/lib/content";
 import { aiSkills, coreStack, domains } from "@/lib/profile-derived";
 import { CountUp } from "@/components/count-up";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Recruiter mode",
   description: `A concise recruiter snapshot for ${profile.name}.`,
-};
+  path: "/recruiter",
+});
 
 export default function RecruiterPage() {
   const skills = coreStack;

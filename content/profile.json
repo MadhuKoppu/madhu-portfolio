@@ -316,7 +316,40 @@
     "resumeUrl": "/resume.pdf"
   },
   "now": "",
-  "caseStudies": [],
+  "caseStudies": [
+    {
+      "slug": "gatekeeper-mcp",
+      "repo": "gatekeeper-mcp",
+      "tagline": "Letting an AI agent change cloud infrastructure, with a gate in front of every write",
+      "coverImage": "",
+      "problem": "",
+      "results": ""
+    },
+    {
+      "slug": "order-pipeline-aws-emulator",
+      "repo": "order-pipeline-aws-emulator",
+      "tagline": "Making an LLM step safe to repeat in an event-driven order pipeline",
+      "coverImage": "",
+      "problem": "",
+      "results": ""
+    },
+    {
+      "slug": "medhai",
+      "repo": "medhai",
+      "tagline": "One desktop app for tailoring resumes, outreach and follow-ups",
+      "coverImage": "",
+      "problem": "",
+      "results": ""
+    },
+    {
+      "slug": "qready-scanner",
+      "repo": "qready-scanner",
+      "tagline": "Finding the cryptography you will have to replace",
+      "coverImage": "",
+      "problem": "",
+      "results": ""
+    }
+  ],
   "featuredRepos": [
     "gatekeeper-mcp",
     "order-pipeline-aws-emulator",

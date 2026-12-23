@@ -12,6 +12,9 @@ import {
   getRepositoryFile,
   getRepositoryLanguages,
 } from "@/lib/github";
+import { languageColor } from "@/lib/language-colors";
+import { pageMetadata } from "@/lib/metadata";
+import { formatDate } from "@/lib/format-date";
 
 export const revalidate = 3600;
 
@@ -23,15 +26,12 @@ export async function generateMetadata({
   const { repo } = await params;
   const repository = await getRepository(decodeURIComponent(repo));
   if (!repository) return { title: "Project not found" };
-  return {
+  return pageMetadata({
     title: repository.name,
-    description: repository.description ?? `GitHub project ${repository.name}.`,
-    openGraph: {
-      title: repository.name,
-      description: repository.description ?? "A public GitHub project by Madhu Koppu.",
-      images: [`/projects/${encodeURIComponent(repo)}/opengraph-image`],
-    },
-  };
+    description:
+      repository.description ?? `${repository.name}, a GitHub project by Madhu Koppu.`,
+    path: `/projects/${encodeURIComponent(repository.name)}`,
+  });
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
@@ -123,11 +123,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             >
               {Object.entries(languages).map(([name, bytes]) => (
                 <span
-                  aria-label={`${name}: ${Math.round((bytes / languageTotal) * 100)} percent`}
                   className="language-segment"
                   key={name}
                   style={{
-                    backgroundColor: name === "Java" ? "#b07219" : "var(--accent)",
+                    backgroundColor: languageColor(name),
                     width: `${(bytes / languageTotal) * 100}%`,
                   }}
                 />
@@ -186,6 +185,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 <h3>{decision.name}</h3>
                 <GitHubMarkdown
                   filePath={`docs/adr/${decision.name}`}
+                  headingShift={3}
                   repository={repository}
                   source={decision.content}
                 />
@@ -218,9 +218,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               <Card className="timeline-item" key={commit.html_url}>
                 <p>{commit.commit.message.split("\n")[0]}</p>
                 {commit.commit.author.date && (
-                  <p className="faint">
-                    {new Date(commit.commit.author.date).toLocaleDateString()}
-                  </p>
+                  <p className="faint">{formatDate(commit.commit.author.date)}</p>
                 )}
               </Card>
             ))}

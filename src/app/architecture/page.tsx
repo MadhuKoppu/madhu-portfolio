@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { SafeMarkdown } from "@/components/safe-markdown";
+import { pageMetadata } from "@/lib/metadata";
 import { getArchitectureDecisions, getArchitectureDocument } from "@/lib/local-docs";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Architecture",
   description:
     "Architecture, request flows, and recorded decisions for this portfolio.",
-};
+  path: "/architecture",
+});
 
 export default async function ArchitecturePage() {
   const [architecture, decisions] = await Promise.all([
@@ -30,7 +32,7 @@ export default async function ArchitecturePage() {
         <div className="timeline">
           {decisions.map((decision) => (
             <article className="timeline-item glass-card" key={decision.name}>
-              <SafeMarkdown source={decision.content} />
+              <SafeMarkdown headingShift={2} source={decision.content} />
             </article>
           ))}
         </div>

@@ -17,9 +17,9 @@ export function createOpenGraphImage(
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "72px",
-        color: "#f3f6f2",
+        color: "#f4f2ff",
         background:
-          "radial-gradient(circle at 85% 20%, #243c2b 0, transparent 34%), linear-gradient(135deg, #090d11 0%, #111a1d 100%)",
+          "radial-gradient(circle at 88% 12%, #155e75 0, transparent 40%), radial-gradient(circle at 5% 0%, #4c1d95 0, transparent 45%), linear-gradient(135deg, #07060f 0%, #120f26 100%)",
         fontFamily: "Arial",
       }}
     >
@@ -28,7 +28,7 @@ export function createOpenGraphImage(
           display: "flex",
           width: "100%",
           justifyContent: "space-between",
-          color: "#b7f47b",
+          color: "#a78bfa",
           fontSize: 24,
           fontWeight: 700,
         }}
@@ -39,7 +39,7 @@ export function createOpenGraphImage(
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <div
           style={{
-            color: "#b7f47b",
+            color: "#a78bfa",
             fontSize: 24,
             fontWeight: 700,
             letterSpacing: 4,
@@ -59,11 +59,11 @@ export function createOpenGraphImage(
         >
           {title}
         </div>
-        <div style={{ maxWidth: "920px", color: "#a9b8b2", fontSize: 28 }}>
+        <div style={{ maxWidth: "920px", color: "#b9b4d6", fontSize: 28 }}>
           {subtitle}
         </div>
       </div>
-      <div style={{ color: "#b7f47b", fontSize: 22 }}>madhukoppu.dev</div>
+      <div style={{ color: "#a78bfa", fontSize: 22 }}>madhukoppu.dev</div>
     </div>,
     openGraphImageSize,
   );

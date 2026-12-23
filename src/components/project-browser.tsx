@@ -110,6 +110,7 @@ export function ProjectBrowser({ projects }: { projects: ProjectItem[] }) {
           {filtered.map((project) => (
             <ProjectCard
               activity={project.activity}
+              headingLevel="h2"
               key={project.repository.name}
               languages={project.languages}
               repository={project.repository}

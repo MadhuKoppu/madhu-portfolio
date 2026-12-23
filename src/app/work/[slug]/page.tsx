@@ -15,6 +15,7 @@ import {
   getRepositoryFile,
   getRepositoryLanguages,
 } from "@/lib/github";
+import { pageMetadata } from "@/lib/metadata";
 import { profile } from "@/lib/profile";
 
 export const revalidate = 3600;
@@ -61,15 +62,11 @@ export async function generateMetadata({
   const found = await findCaseStudy(decodeURIComponent(slug));
   if (!found) return { title: "Case study not found" };
   const title = found.override?.tagline || found.repository.name;
-  return {
+  return pageMetadata({
     title,
     description: found.repository.description ?? title,
-    openGraph: {
-      title,
-      description: found.repository.description ?? title,
-      images: [`/work/${encodeURIComponent(slug)}/opengraph-image`],
-    },
-  };
+    path: `/work/${encodeURIComponent(found.override?.slug ?? found.repository.name)}`,
+  });
 }
 
 export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
@@ -85,11 +82,31 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
     getRepositoryAdrs(repository),
     getRepositoryLanguages(repository),
   ]);
-  const readmeProblem = readme && extractMarkdownSection(readme, "Problem");
-  const readmeContext = readme && extractMarkdownSection(readme, "Context");
-  const readmeResults = readme && extractMarkdownSection(readme, "Results");
-  const readmeLearning = readme && extractMarkdownSection(readme, "What I learned");
-  const learnings = learningsFile || readmeLearning;
+  // READMEs name these sections differently; the first heading found is used.
+  const section = (...headings: string[]) =>
+    readme && extractMarkdownSection(readme, headings);
+  const readmeProblem = section(
+    "Problem",
+    "Why",
+    "Why I built it",
+    "Why this matters now",
+    "Meet MedhAI",
+  );
+  const readmeContext = section(
+    "Context",
+    "What it is",
+    "What you get",
+    "Key features",
+  );
+  const readmeDesign = architecture ? null : section("Architecture", "How it works");
+  const readmeResults = section(
+    "Results",
+    "Real run on Oracle Cloud",
+    "Breaking it on purpose",
+  );
+  // The README section is the short version; LEARNINGS.md can be a long glossary.
+  const readmeLearning = section("What I learned");
+  const learnings = readmeLearning || learningsFile;
   const visibleAdrs = adrs.filter(
     (decision): decision is { name: string; content: string } =>
       decision.content !== null,
@@ -104,7 +121,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         <ArrowLeft aria-hidden="true" size={16} /> All case studies
       </Link>
       <AnalyticsView eventName="case_study_read" project={repository.name} />
-      <header className="page-heading">
+      <header className="page-heading case-study-heading">
         <p className="eyebrow">Case study · {repository.name}</p>
         <h1>{override?.tagline || repository.name}</h1>
         {repository.description && (
@@ -149,19 +166,23 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             {override?.problem ? (
               <p className="content-prose">{override.problem}</p>
             ) : (
-              <GitHubMarkdown repository={repository} source={readmeProblem!} />
+              <GitHubMarkdown
+                repository={repository}
+                headingShift={0}
+                source={readmeProblem!}
+              />
             )}
           </section>
         )}
 
-        {(readmeContext || repository.description) && (
+        {readmeContext && (
           <section aria-labelledby="context-heading" className="section">
-            <h2 id="context-heading">Context</h2>
-            {readmeContext ? (
-              <GitHubMarkdown repository={repository} source={readmeContext} />
-            ) : (
-              <p className="content-prose">{repository.description}</p>
-            )}
+            <h2 id="context-heading">Overview</h2>
+            <GitHubMarkdown
+              repository={repository}
+              headingShift={0}
+              source={readmeContext}
+            />
           </section>
         )}
 
@@ -176,6 +197,17 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           </section>
         )}
 
+        {readmeDesign && (
+          <section aria-labelledby="design-heading" className="section">
+            <h2 id="design-heading">How it works</h2>
+            <GitHubMarkdown
+              headingShift={0}
+              repository={repository}
+              source={readmeDesign}
+            />
+          </section>
+        )}
+
         {visibleAdrs.length > 0 && (
           <section aria-labelledby="decisions-heading" className="section">
             <h2 id="decisions-heading">Key decisions &amp; trade-offs</h2>
@@ -185,6 +217,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                   <h3>{decision.name}</h3>
                   <GitHubMarkdown
                     filePath={`docs/adr/${decision.name}`}
+                    headingShift={3}
                     repository={repository}
                     source={decision.content}
                   />
@@ -198,7 +231,8 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           <section aria-labelledby="learning-heading" className="section">
             <h2 id="learning-heading">What broke &amp; what I learned</h2>
             <GitHubMarkdown
-              filePath={learningsFile ? "LEARNINGS.md" : "README.md"}
+              filePath={readmeLearning ? "README.md" : "LEARNINGS.md"}
+              headingShift={readmeLearning ? 0 : 2}
               repository={repository}
               source={learnings}
             />
@@ -211,7 +245,11 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             {override?.results ? (
               <p className="content-prose">{override.results}</p>
             ) : (
-              <GitHubMarkdown repository={repository} source={readmeResults!} />
+              <GitHubMarkdown
+                repository={repository}
+                headingShift={0}
+                source={readmeResults!}
+              />
             )}
           </section>
         )}

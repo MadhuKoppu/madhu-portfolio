@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Rss } from "lucide-react";
 import { NoteBrowser } from "@/components/note-browser";
+import { pageMetadata } from "@/lib/metadata";
 import { getNotes } from "@/lib/notes";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Learning in public",
   description: "Engineering notes and lessons learned by Madhu Koppu.",
-};
+  path: "/notes",
+});
 
 export default async function NotesPage() {
   const notes = await getNotes();

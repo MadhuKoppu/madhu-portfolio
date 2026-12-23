@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProjectBrowser } from "@/components/project-browser";
+import { pageMetadata } from "@/lib/metadata";
 import {
   getRepositories,
   getRepositoryActivity,
@@ -8,10 +9,11 @@ import {
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Projects",
   description: "Live public GitHub projects by Madhu Koppu.",
-};
+  path: "/projects",
+});
 
 export default async function ProjectsPage() {
   const repositories = await getRepositories();

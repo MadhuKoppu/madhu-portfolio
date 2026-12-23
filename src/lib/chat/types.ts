@@ -2,8 +2,10 @@ export type ChatSnippet = {
   id: string;
   title: string;
   text: string;
+  /** Extra search terms that are never shown to the visitor. */
+  keywords?: string;
   source: string;
-  kind: "profile" | "experience" | "skill" | "education" | "faq" | "repo";
+  kind: "profile" | "experience" | "skill" | "education" | "faq" | "repo" | "note";
 };
 
 export type ChatAnswer = {

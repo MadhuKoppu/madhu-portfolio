@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { formatDate } from "@/lib/format-date";
 import type { Note } from "@/lib/notes";
 
 export function NoteBrowser({ notes }: { notes: Note[] }) {
@@ -43,7 +44,7 @@ export function NoteBrowser({ notes }: { notes: Note[] }) {
           {filtered.map((note) => (
             <Card className="project-card" key={note.slug}>
               <div className="project-card-body">
-                <p className="eyebrow">{note.date}</p>
+                <p className="eyebrow">{formatDate(note.date)}</p>
                 <h2>
                   <Link href={`/notes/${encodeURIComponent(note.slug)}`}>
                     {note.title}
