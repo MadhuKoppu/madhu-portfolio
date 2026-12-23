@@ -8,3 +8,5 @@ playwright-report
 test-results
 package-lock.json
 public/resume.pdf
+# Written by the admin editor, which commits without running Prettier.
+content
