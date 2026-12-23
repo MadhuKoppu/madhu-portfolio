@@ -10,3 +10,5 @@ package-lock.json
 public/resume.pdf
 # Written by the admin editor, which commits without running Prettier.
 content
+# Google Search Console ownership file; must stay exactly as downloaded.
+public/google*.html
