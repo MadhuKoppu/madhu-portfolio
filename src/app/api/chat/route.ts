@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { chatRequestSchema } from "@/content/chat.schema";
 import {
   composeLocalAnswer,
+  isContactQuestion,
+  isGreeting,
   isOffTopic,
   isPromptInjection,
   retrieveSnippets,
@@ -87,6 +89,8 @@ export async function POST(request: NextRequest) {
   if (
     !isPromptInjection(question) &&
     !isOffTopic(question) &&
+    !isGreeting(question) &&
+    !isContactQuestion(question) &&
     local.answered &&
     snippets.length > 0
   ) {
