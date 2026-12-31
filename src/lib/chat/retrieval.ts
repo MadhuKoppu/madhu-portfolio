@@ -1,6 +1,6 @@
 import MiniSearch from "minisearch";
 import { profile } from "@/lib/profile";
-import { getRepositories } from "@/lib/github";
+import { getContributions, getRepositories } from "@/lib/github";
 import { getNotes } from "@/lib/notes";
 import { isFilled } from "@/lib/content";
 import { coreStack } from "@/lib/profile-derived";
@@ -178,7 +178,7 @@ function createProfileSnippets(): ChatSnippet[] {
 
 async function liveSnippets(): Promise<ChatSnippet[]> {
   // The assistant can still answer from the profile if GitHub is unavailable.
-  const [repositories, notes] = await Promise.all([
+  const [repositories, notes, contributions] = await Promise.all([
     getRepositories().catch((error: unknown) => {
       console.warn(
         JSON.stringify({
@@ -189,8 +189,28 @@ async function liveSnippets(): Promise<ChatSnippet[]> {
       return [];
     }),
     getNotes(),
+    getContributions(),
   ]);
+  const statusText = { merged: "merged", open: "in review" };
   return [
+    ...(contributions.length
+      ? [
+          {
+            id: "profile-contributions",
+            title: "Open source contributions",
+            text: `Madhu sends fixes to open source projects: ${contributions
+              .map(
+                ({ project, url, status }) =>
+                  `[${project}](${url})${status ? ` (${statusText[status]})` : ""}`,
+              )
+              .join(", ")}.`,
+            keywords:
+              "open source oss contribution contributions contribute contributed pull request requests fixes merged upstream",
+            source: "GitHub - Open source",
+            kind: "profile" as const,
+          },
+        ]
+      : []),
     ...repositories.map((repository): ChatSnippet => ({
       id: `repo-${repository.name}`,
       title: repository.name,

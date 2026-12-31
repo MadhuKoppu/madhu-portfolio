@@ -121,6 +121,86 @@ export async function getRepositories(): Promise<GitHubRepository[]> {
     });
 }
 
+const pullRequestSearchSchema = z.object({
+  items: z.array(
+    z.object({
+      number: z.number(),
+      title: z.string(),
+      state: z.enum(["open", "closed"]),
+      html_url: z.string().url(),
+      repository_url: z.string().url(),
+      created_at: z.string().datetime(),
+      pull_request: z.object({ merged_at: z.string().datetime().nullable() }),
+    }),
+  ),
+});
+
+export type Contribution = {
+  project: string;
+  summary: string;
+  url: string;
+  /** Null when GitHub could not be reached, so no status is claimed. */
+  status: "merged" | "open" | null;
+};
+
+/**
+ * Pull requests to other people's repositories, merged first and then newest.
+ * Status is live. The profile supplies the wording; a pull request it does not
+ * list yet is shown with its own title, and closed unmerged ones are left out.
+ */
+export async function getContributions(): Promise<Contribution[]> {
+  const username = env.NEXT_PUBLIC_GITHUB_USERNAME;
+  try {
+    const query = new URLSearchParams({
+      q: `author:${username} type:pr -user:${username}`,
+      sort: "created",
+      order: "desc",
+      per_page: "100",
+    });
+    const response = await githubFetch(`${GITHUB_API}/search/issues?${query}`);
+    if (!response.ok) {
+      throw new Error(`GitHub pull request search failed (${response.status}).`);
+    }
+    const { items } = pullRequestSearchSchema.parse(await readJson(response));
+    return items
+      .filter((item) => item.state === "open" || item.pull_request.merged_at)
+      .map((item) => {
+        const repo = item.repository_url.split("/").slice(-2).join("/");
+        const curated = profile.contributions.find(
+          (entry) =>
+            entry.pullRequest === item.number &&
+            entry.repo.toLowerCase() === repo.toLowerCase(),
+        );
+        return {
+          project: curated?.project ?? repo,
+          summary: curated?.summary ?? item.title,
+          url: item.html_url,
+          status: item.pull_request.merged_at ? ("merged" as const) : ("open" as const),
+          createdAt: item.created_at,
+        };
+      })
+      .sort(
+        (left, right) =>
+          Number(right.status === "merged") - Number(left.status === "merged") ||
+          right.createdAt.localeCompare(left.createdAt),
+      )
+      .map(({ project, summary, url, status }) => ({ project, summary, url, status }));
+  } catch (error) {
+    console.warn(
+      JSON.stringify({
+        event: "github_contributions_unavailable",
+        reason: error instanceof Error ? error.message : String(error),
+      }),
+    );
+    return profile.contributions.map((entry) => ({
+      project: entry.project,
+      summary: entry.summary,
+      url: `https://github.com/${entry.repo}/pull/${entry.pullRequest}`,
+      status: null,
+    }));
+  }
+}
+
 export async function getRepository(name: string): Promise<GitHubRepository | null> {
   if (!/^[\w.-]+$/.test(name) || isProfileReadmeRepository(name)) return null;
 

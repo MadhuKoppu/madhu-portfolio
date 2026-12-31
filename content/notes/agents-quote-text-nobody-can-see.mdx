@@ -1,0 +1,47 @@
+---
+title: "Is that quote really on the page? Draw it twice"
+date: "2026-12-30"
+summary: "My browser for AI agents checks whether a quote is visible. It failed 36 of the first 56 attempts to fool it, until I stopped listing tricks and compared two pictures."
+tags: ["Rust", "AI agents", "Testing", "Browsers", "Security"]
+repo: "netrai"
+linkedinUrl: ""
+draft: false
+---
+
+Netrai is a small browser I am building for AI agents. One of its commands, `prove`, answers a simple question: is this sentence really on the page, where a person can see it?
+
+It matters because a page can hold text that no person sees, such as white words on a white background, and an agent reads those words like any others.
+
+## The tests passed, so I tried to cheat
+
+The first version looked at the page's styles. Is the text transparent? Is it hidden with `display: none`? The tests for that passed.
+
+Then I wrote pages designed to fool it. It got 20 of the first 56 right. White on white, covered text and crossed-out prices all came back as visible.
+
+I could have added a rule for each trick, but there is always one more way to hide text. A list of tricks only grows behind the people inventing them.
+
+## A better question
+
+The check now asks something else: **does the picture change when these words are taken out?**
+
+Netrai draws the page once with the quoted words and once with them left transparent. If the two pictures match, nobody can see those words, whatever hid them. One comparison replaced a dozen rules I never had to write.
+
+## Then the camera moved
+
+Later, transparent text was called visible again. The pictures really were different, but not because of the words.
+
+Before the first drawing, the window was scrolled to bring the words into view. On a short page it could not scroll that far, so the layout engine moved it back, but only before the second drawing. Everything shifted by five pixels.
+
+The window is now put back at the same spot before each drawing.
+
+## Visible can still mislead
+
+A shop page says "not accepted for opened batteries". The quote "accepted for opened batteries" is on that page word for word, and it is visible. So a `visible` answer can now carry a caution when the words right around the quote change its meaning.
+
+## What I took away
+
+- Write the attack against your main claim before you write the README.
+- When fixes start to look like a list, look for the question behind them.
+- When you compare two pictures, make sure only one thing changed between them.
+
+There are now 88 of these trap pages, and they run on every change. If you know a trick that gets past them, [I would like to see it](https://github.com/MadhuKoppu/netrai/issues/new/choose).

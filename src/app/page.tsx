@@ -10,6 +10,7 @@ import {
   NotebookPen,
   Sparkles,
 } from "lucide-react";
+import { ContributionsList } from "@/components/contributions-list";
 import { EducationCards } from "@/components/education-cards";
 import { ExperienceTimeline } from "@/components/experience-timeline";
 import { HeroOrb } from "@/components/hero-orb";
@@ -24,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/lib/metadata";
 import { profile } from "@/lib/profile";
 import {
+  getContributions,
   getRepositories,
   getRepositoryActivity,
   getRepositoryFile,
@@ -40,7 +42,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  const [repositories, notes] = await Promise.all([getRepositories(), getNotes()]);
+  const [repositories, notes, contributions] = await Promise.all([
+    getRepositories(),
+    getNotes(),
+    getContributions(),
+  ]);
   const latestNote = notes[0];
   const featured = profile.featuredRepos
     .map((name) =>
@@ -316,6 +322,21 @@ export default async function HomePage() {
           </p>
         )}
       </section>
+
+      {contributions.length > 0 && (
+        <section aria-labelledby="open-source-heading" className="section">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Open source</p>
+              <h2 id="open-source-heading">Fixes sent upstream.</h2>
+            </div>
+            <p>
+              Bugs I found in widely used libraries, reproduced, and fixed with tests.
+            </p>
+          </div>
+          <ContributionsList contributions={contributions} />
+        </section>
+      )}
 
       <section aria-labelledby="experience-heading" className="section">
         <div className="section-heading">
