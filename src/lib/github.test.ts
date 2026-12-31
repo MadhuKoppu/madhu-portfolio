@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   extractMarkdownSection,
+  getContributions,
   getRepositoryActivity,
   getRepositoryLanguages,
   summarizeLearning,
@@ -93,5 +94,60 @@ describe("optional repository data", () => {
       vi.fn().mockResolvedValue(new Response("", { status: 200 })),
     );
     await expect(getRepositoryLanguages(repository)).resolves.toEqual({});
+  });
+});
+
+describe("open source contributions", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const pullRequest = (repo: string, number: number, extra: object) => ({
+    number,
+    title: "Fix something",
+    state: "open",
+    html_url: `https://github.com/${repo}/pull/${number}`,
+    repository_url: `https://api.github.com/repos/${repo}`,
+    created_at: "2026-12-20T00:00:00Z",
+    pull_request: { merged_at: null },
+    ...extra,
+  });
+
+  it("uses live status, lists merged work first and drops rejected work", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            items: [
+              pullRequest("example/new", 1, {}),
+              pullRequest("example/rejected", 2, { state: "closed" }),
+              pullRequest("aws/aws-cdk", 40220, {
+                state: "closed",
+                pull_request: { merged_at: "2026-12-21T00:00:00Z" },
+              }),
+            ],
+          }),
+        ),
+      ),
+    );
+    const result = await getContributions();
+    expect(result.map(({ project, status }) => [project, status])).toEqual([
+      ["AWS CDK", "merged"],
+      ["example/new", "open"],
+    ]);
+    expect(result[1].summary).toBe("Fix something");
+  });
+
+  it("falls back to the profile without claiming a status", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("", { status: 403 })),
+    );
+    const result = await getContributions();
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.every((item) => item.status === null)).toBe(true);
   });
 });

@@ -1,0 +1,46 @@
+---
+title: "Why my browser does not wait for timers"
+date: "2026-12-30"
+summary: "Most of the waiting in a headless browser is for timers inside the page. Giving the page its own clock made loading faster, and made one hard question easy: is the page done?"
+tags: ["Rust", "JavaScript", "Browsers", "Performance", "Testing"]
+repo: "netrai"
+linkedinUrl: ""
+draft: false
+---
+
+Scripts that read web pages are full of lines like "wait three seconds". The number is a guess. Too short and the content is missing, too long and every page is slow.
+
+While building Netrai, a browser for AI agents, I noticed that much of this waiting is for nothing. The network is quiet and the processor is idle. The page has simply called `setTimeout` and everybody is watching the clock.
+
+## Time is just a number
+
+A page only knows the time that the browser tells it. So Netrai keeps its own clock:
+
+- While a request is in flight, the clock runs at normal speed.
+- When nothing is in flight, it jumps straight to the next timer.
+
+The demo shop holds its price back for 1.5 seconds. Netrai reads it in 22 ms, price included.
+
+It also gives a clear meaning to "done": no requests in flight, and no timers due within the time allowed.
+
+## What real pages taught me
+
+**Some pages tell you they are not done.** If the text still says "Loading...", the page gets more time.
+
+**The clock has to reach the end.** When the allowed time ran out, my clock stayed at the last timer it had run. Asking for more time then never got any further.
+
+**Some code waits for time to move.** A loop that runs until `Date.now()` changes would hang forever on a clock that stands still. Every reading now nudges the clock forward slightly.
+
+## The same idea makes replays work
+
+Netrai can record a page and open it again offline. I first thought saving the responses would be enough. It is not, because scripts also read the clock, `Math.random()` and `crypto`, and responses arrive in a different order each time.
+
+A replay has to fix all four. If you miss one, the result usually matches, and that is worse than never matching, because you start to trust it.
+
+## What I took away
+
+- Before making a wait shorter, ask what it is waiting for.
+- "Is it done?" needs a definition, not a number of seconds.
+- Something that is almost repeatable is not repeatable.
+
+The [code is on GitHub](https://github.com/MadhuKoppu/netrai), with more notes like these in its LEARNINGS file.

@@ -1,0 +1,55 @@
+---
+title: "Two URL bugs with the same cause"
+date: "2026-12-30"
+summary: "An IPv6 address crashed a URL builder in the Azure SDK for Java, and base64 tokens lost their padding in Snap's Valdi. Both came from treating every separator character as a separator."
+tags: ["Java", "TypeScript", "Open source", "URLs", "Testing"]
+repo: ""
+linkedinUrl: ""
+draft: false
+---
+
+In the same week I sent URL fixes to two unrelated projects, one in Java and one in TypeScript. The mistake was the same: a character that sometimes separates two things was treated as if it always does.
+
+## Azure SDK for Java: a colon inside the host
+
+```java
+UrlBuilder.parse("http://[::1]:8080/path");
+// NumberFormatException: For input string: ":1]:8080"
+```
+
+The host in this URL is an IPv6 address. The parser read the host up to the first colon and took the rest as the port. For `example.com:8080` that is right. An IPv6 address is full of colons, which is why URLs put it in square brackets.
+
+The fix: if the host starts with `[`, first skip to the closing `]`, and only then look for a colon.
+
+## Valdi: an equals sign inside the value
+
+Valdi is Snap's cross-platform UI framework. Its helper for query parameters did this:
+
+```ts
+decodeQueryParams("token=YWJjZA=="); // { token: "YWJjZA" }
+paramsFromUrl("http://foo?next=/path?id=7"); // { next: "/path" }
+```
+
+Base64 values often end in `=`. The code split on every `=` and kept only the second piece, so the padding was lost. Splitting the URL on every `?` had the same effect on the second example.
+
+There is no error here, only a slightly wrong value. A token that is missing two characters fails somewhere else, far from the cause.
+
+The fix is to split at the **first** `=` and the **first** `?`, and to remove the fragment (`#section`) before reading the query.
+
+## A habit from JavaScript
+
+It is tempting to write `pair.split("=", 2)`. In Java, a limit of 2 keeps the rest of the text in the second part. In JavaScript it cuts the text into all its pieces and throws the extra ones away:
+
+```js
+"a=b=c".split("=", 2); // ["a", "b"]
+```
+
+`indexOf` with `slice` does what you want.
+
+## What I took away
+
+- Before splitting on a character, ask whether it can also appear inside the value.
+- Good test values for URLs: an IPv6 host, a base64 token, a URL inside a parameter, and a fragment.
+- A crash is easier to deal with than a value that is quietly wrong.
+
+Both pull requests, for [Azure](https://github.com/Azure/azure-sdk-for-java/pull/51811) and for [Valdi](https://github.com/Snapchat/Valdi/pull/263), are still open as I write this.

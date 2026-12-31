@@ -96,13 +96,17 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
     "Context",
     "What it is",
     "What you get",
+    "What your agent gets",
     "Key features",
   );
-  const readmeDesign = architecture ? null : section("Architecture", "How it works");
+  const readmeDesign = architecture
+    ? null
+    : section("Architecture", "How it works", "Check a quote before repeating it");
   const readmeResults = section(
     "Results",
     "Real run on Oracle Cloud",
     "Breaking it on purpose",
+    "The same order, next to Chrome",
   );
   // The README section is the short version; LEARNINGS.md can be a long glossary.
   const readmeLearning = section("What I learned");

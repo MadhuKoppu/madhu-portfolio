@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { ContributionsList } from "@/components/contributions-list";
 import { ProjectBrowser } from "@/components/project-browser";
 import { pageMetadata } from "@/lib/metadata";
 import {
+  getContributions,
   getRepositories,
   getRepositoryActivity,
   getRepositoryLanguages,
@@ -16,7 +18,10 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function ProjectsPage() {
-  const repositories = await getRepositories();
+  const [repositories, contributions] = await Promise.all([
+    getRepositories(),
+    getContributions(),
+  ]);
   const projects = await Promise.all(
     repositories.map(async (repository) => {
       const [languages, activity] = await Promise.all([
@@ -38,6 +43,20 @@ export default async function ProjectsPage() {
         </p>
       </header>
       <ProjectBrowser projects={projects} />
+      {contributions.length > 0 && (
+        <section aria-labelledby="open-source-heading" className="section">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Open source</p>
+              <h2 id="open-source-heading">Fixes sent upstream.</h2>
+            </div>
+            <p>
+              Bugs I found in widely used libraries, reproduced, and fixed with tests.
+            </p>
+          </div>
+          <ContributionsList contributions={contributions} />
+        </section>
+      )}
     </div>
   );
 }

@@ -318,6 +318,14 @@
   "now": "",
   "caseStudies": [
     {
+      "slug": "netrai",
+      "repo": "netrai",
+      "tagline": "A browser that lets an AI agent check a quote before repeating it",
+      "coverImage": "",
+      "problem": "Agents misread the web and then sound sure about it. A number changes, a “not” goes missing, or a sentence no person can see tells the model what to say. Netrai is a small browser written in Rust that gives an agent clean text and numbered controls, and can check whether a quote is really visible on the page.",
+      "results": ""
+    },
+    {
       "slug": "gatekeeper-mcp",
       "repo": "gatekeeper-mcp",
       "tagline": "Letting an AI agent change cloud infrastructure, with a gate in front of every write",
@@ -351,12 +359,57 @@
     }
   ],
   "featuredRepos": [
+    "netrai",
     "gatekeeper-mcp",
     "order-pipeline-aws-emulator",
     "medhai",
     "qready-scanner"
   ],
   "hiddenRepos": [],
+  "contributions": [
+    {
+      "project": "Smithy TypeScript",
+      "repo": "smithy-lang/smithy-typescript",
+      "pullRequest": 2456,
+      "summary": "HTTP dates like 29-Apr-25 were read as 1925, and Wednesday and Saturday dates failed to parse. The library is used by the AWS SDK for JavaScript."
+    },
+    {
+      "project": "Spring Framework",
+      "repo": "spring-projects/spring-framework",
+      "pullRequest": 37926,
+      "summary": "Reading and writing files through Netty buffers fails on Windows with JDK 25."
+    },
+    {
+      "project": "AWS CDK",
+      "repo": "aws/aws-cdk",
+      "pullRequest": 40220,
+      "summary": "Durations like 4.1 minutes put invalid values such as PT4M5.999999999999971S into CloudFormation templates."
+    },
+    {
+      "project": "Azure SDK for Java",
+      "repo": "Azure/azure-sdk-for-java",
+      "pullRequest": 51811,
+      "summary": "UrlBuilder crashes on IPv6 hosts such as http://[::1]:8080."
+    },
+    {
+      "project": "Microsoft Kiota Java",
+      "repo": "microsoft/kiota-java",
+      "pullRequest": 2291,
+      "summary": "Comparing periods such as 1 year and 1 month gives contradictory results."
+    },
+    {
+      "project": "IBM Java SDK Core",
+      "repo": "IBM/java-sdk-core",
+      "pullRequest": 271,
+      "summary": "Timestamps without a timezone only parse with exactly 3 fractional digits."
+    },
+    {
+      "project": "Snap Valdi",
+      "repo": "Snapchat/Valdi",
+      "pullRequest": 263,
+      "summary": "URL parameters containing = or ? lose part of their value."
+    }
+  ],
   "chatbot": {
     "name": "MedhAI",
     "greeting": "Hi, I’m MedhAI. Ask me about Madhu’s experience, skills, education, or public projects.",
@@ -369,8 +422,9 @@
     "facts": [
       "Madhu has worked across financial services, retail, and banking.",
       "Madhu is pursuing a Doctor of Business Administration focused on Applied Artificial Intelligence at Belhaven University.",
-      "Madhu's public projects include gatekeeper-mcp, MedhAI, order-pipeline-aws-emulator, and qready-scanner.",
-      "Madhu builds LLM applications. MedhAI is a Python desktop app with provider adapters for Google Gemini, OpenAI, Anthropic, Groq, DeepSeek, xAI, OpenRouter, Mistral, Perplexity, Cohere, Ollama and OpenAI-compatible APIs, used for resume tailoring and application email drafting with human review controls.",
+      "Madhu's public projects include Netrai, gatekeeper-mcp, MedhAI, order-pipeline-aws-emulator, and qready-scanner.",
+      "Netrai is Madhu’s open source browser for AI agents, written in Rust. It reads real websites and PDFs, gives an agent numbered controls to click and fill, works over the Model Context Protocol (MCP) and with Playwright or Puppeteer, and can check whether a quote is really visible on a page.",
+      "Madhu builds LLM applications. MedhAI is a Python desktop app with provider adapters for Google Gemini, OpenAI, Anthropic, Groq, DeepSeek, xAI, OpenRouter, Mistral, Perplexity, Cohere, Ollama and OpenAI-compatible APIs, used for resume tailoring and application email drafting with human review controls, plus job discovery and LinkedIn message drafting.",
       "In order-pipeline-aws-emulator, Madhu used Spring AI ChatClient with structured output into a Java record, OpenAI, Anthropic and Ollama providers, a 5-second timeout, one retry, validation and a rule-based fallback to make an LLM order-insight step idempotent.",
       "In gatekeeper-mcp, Madhu built a Spring Boot and Spring AI MCP server that gates AI agent changes to Oracle Cloud with policy rules, model-based risk scoring and human approval, backed by PostgreSQL.",
       "This portfolio’s MedhAI assistant uses retrieval over verified profile and repository facts, with optional Gemini or Groq models and a local fallback that needs no API key."
@@ -382,7 +436,7 @@
       },
       {
         "question": "What AI and LLM work has Madhu done?",
-        "answer": "Madhu builds LLM applications: MedhAI, a multi-provider AI desktop app for resume tailoring and outreach drafting; a Spring AI order-insight step with structured output, timeouts and rule-based fallbacks in order-pipeline-aws-emulator; and this site’s retrieval-grounded MedhAI assistant. Madhu is also pursuing a Doctor of Business Administration in Applied Artificial Intelligence."
+        "answer": "Madhu builds LLM applications and agent tools: Netrai, an open source browser for AI agents that can check a quote against the page; gatekeeper-mcp, an MCP server that gates AI agent changes to Oracle Cloud; MedhAI, a multi-provider AI desktop app for resume tailoring and outreach drafting; a Spring AI order-insight step with structured output, timeouts and rule-based fallbacks in order-pipeline-aws-emulator; and this site’s retrieval-grounded MedhAI assistant. Madhu is also pursuing a Doctor of Business Administration in Applied Artificial Intelligence."
       },
       {
         "question": "What is Madhu studying?",

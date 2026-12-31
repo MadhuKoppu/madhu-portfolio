@@ -1511,6 +1511,52 @@ h3 {
   margin-bottom: 1rem;
 }
 
+.contribution-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1rem;
+  list-style: none;
+}
+
+.contribution-card {
+  display: flex;
+  height: 100%;
+  padding: 1.3rem 1.45rem;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.contribution-heading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.contribution-heading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.contribution-heading .badge {
+  flex-shrink: 0;
+}
+
+.contribution-card p {
+  margin: 0.7rem 0 0.9rem;
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.91rem;
+  overflow-wrap: anywhere;
+}
+
+.contribution-card .text-link {
+  font-size: 0.88rem;
+}
+
 .project-meta {
   display: flex;
   flex-wrap: wrap;

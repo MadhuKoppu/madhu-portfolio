@@ -92,8 +92,10 @@ for (const path of [
   "/projects/gatekeeper-mcp",
   "/work",
   "/work/medhai",
+  "/work/netrai",
   "/notes",
   "/notes/idempotent-llm-calls",
+  "/notes/agents-quote-text-nobody-can-see",
   "/architecture",
   "/recruiter",
 ]) {

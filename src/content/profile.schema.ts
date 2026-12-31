@@ -80,6 +80,14 @@ export const profileSchema = z.object({
   ),
   featuredRepos: z.array(z.string()),
   hiddenRepos: z.array(z.string()),
+  contributions: z.array(
+    z.object({
+      project: z.string().min(1),
+      repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
+      pullRequest: z.number().int().positive(),
+      summary: z.string().min(1),
+    }),
+  ),
   chatbot: z.object({
     name: z.string().min(1),
     greeting: z.string().min(1),
